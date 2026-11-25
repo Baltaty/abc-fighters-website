@@ -1,0 +1,89 @@
+app/admin/admin.css
+  s_0c70df4768c7de::t_c1522d9eeb7400 4,6-8,11-23,28,30,35-51,53-75,77-85,87-97,100-101,103-105,109,111,113-115,118-119,122-126,129-130,132-133,135-136,139-150,153-154,156-157,160-161,163-164,166,168-169,172-181,184-185,188-190,192-194,197-210,213-224,227-231
+  s_0c70df4768c7de::t_3e785c73ced75e 76
+  s_0c70df4768c7de::t_77f8a7dc680978 183
+app/admin/layout.tsx
+  s_0c70df4768c7de::t_eee3bb6eea8b03 2-3,18-19
+  s_0c70df4768c7de::t_77f8a7dc680978 13,17
+app/admin/(espace)/produits/nouveau/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,13-14
+components/admin/ImageField.tsx
+  s_0c70df4768c7de::t_7ddeb28b7a5877 5,48,56-57,61-62
+app/admin/(espace)/actualites/nouveau/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,14-15
+app/admin/(espace)/categories/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 17
+components/admin/Form.tsx
+  s_0c70df4768c7de::t_7ddeb28b7a5877 6,39-41
+app/admin/(espace)/joueurs/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,24,27,36,50
+  s_0c70df4768c7de::t_f775137126ea4f 45
+app/admin/(espace)/partenaires/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,16,19,22,34
+app/admin/(espace)/actualites/[id]/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,21,25
+app/admin/(espace)/matchs/[id]/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,21,23
+app/admin/login/page.tsx
+  s_0c70df4768c7de::t_eee3bb6eea8b03 6,14-16,18-25
+app/(site)/layout.tsx
+  s_0c70df4768c7de::t_098ea1d3dbd6d5 2
+app/fonts.ts
+  s_0c70df4768c7de::t_098ea1d3dbd6d5 1-8
+app/admin/(espace)/partenaires/nouveau/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,13-14
+app/admin/(espace)/layout.tsx
+  s_0c70df4768c7de::t_eee3bb6eea8b03 5,11,14-15,17-27,29,33-35,39-41,45-48,51
+app/admin/(espace)/page.tsx
+  s_0c70df4768c7de::t_7cfe58f6ae7288 6,15-20,32,38,46,54,56-75,77-81,86,90-104
+  s_0c70df4768c7de::t_ae7f4eda1023d5 27,31
+app/admin/(espace)/compte/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 15
+app/admin/(espace)/joueurs/nouveau/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 14
+components/admin/DeleteButton.tsx
+  s_0c70df4768c7de::t_7ddeb28b7a5877 4,10
+components/admin/NavLink.tsx
+  s_0c70df4768c7de::t_eee3bb6eea8b03 5,7,12
+app/admin/icons.css
+  s_0c70df4768c7de::t_098ea1d3dbd6d5 1-60
+app/admin/(espace)/matchs/nouveau/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,13-14
+app/admin/(espace)/matchs/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,17,20,24,38
+components/admin/Icon.tsx
+  s_0c70df4768c7de::t_7330a8a56748c5 1-13
+app/admin/(espace)/partenaires/[id]/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,21
+components/admin/MoveButtons.tsx
+  s_0c70df4768c7de::t_7ddeb28b7a5877 2,9-10
+app/admin/(espace)/produits/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,16,19,22,34
+app/admin/(espace)/actualites/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,16,19,23,37-38
+app/admin/(espace)/pages-legales/[type]/page.tsx
+  s_0c70df4768c7de::t_f775137126ea4f 12,18,30
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,33
+  s_0c70df4768c7de::t_d5c2f102eae913 13-14
+app/admin/(espace)/produits/[id]/page.tsx
+  s_0c70df4768c7de::t_ae7f4eda1023d5 2,21
+app/admin/(espace)/utilisateurs/page.tsx
+  s_0c70df4768c7de::t_f775137126ea4f 28
+  s_0c70df4768c7de::t_ae7f4eda1023d5 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ffea37535ce530d921de844c31575fdd93597d7e",
+  "prompts": {},
+  "sessions": {
+    "s_0c70df4768c7de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a6ba845-6591-4d3d-b6f4-a03e02dde78e",
+        "model": "unknown"
+      },
+      "human_author": "Baltaty <illchangeafrica@gmail.com>"
+    }
+  }
+}
