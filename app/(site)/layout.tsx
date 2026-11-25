@@ -1,15 +1,6 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { slamDunk } from "../fonts";
 import "../globals.css";
-
-const slamDunk = localFont({
-  src: [
-    { path: "../fonts/SlamDunk.otf" },
-    { path: "../fonts/SlamDunk.ttf" },
-  ],
-  variable: "--font-slam-dunk",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Abidjan Basketball Club - The Fighters",

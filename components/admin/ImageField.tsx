@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { uploadImage } from "./upload-image";
+import { Icon } from "./Icon";
 import { Field } from "./Fields";
 
 type Props = {
@@ -44,7 +45,7 @@ export function ImageField({ name, label, defaultValue, hint, required, blobEnab
               // eslint-disable-next-line @next/next/no-img-element
               <img src={url} alt="" />
             ) : (
-              <span className="image-empty">Aucune image</span>
+              <span className="image-empty"><Icon name="download" />Aucune image</span>
             )}
           </div>
           <div className="image-actions">
@@ -52,11 +53,13 @@ export function ImageField({ name, label, defaultValue, hint, required, blobEnab
               id={id} ref={fileRef} type="file" accept="image/*" className="visually-hidden"
               onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])}
             />
-            <button type="button" className="btn" onClick={() => fileRef.current?.click()} disabled={status === "uploading"}>
+            <button type="button" className="btn btn-outline btn-small" onClick={() => fileRef.current?.click()} disabled={status === "uploading"}>
+              <Icon name={status === "uploading" ? "refresh" : "download"} />
               {status === "uploading" ? "Envoi en cours…" : url ? "Remplacer l'image" : "Choisir une image"}
             </button>
             {url && (
-              <button type="button" className="btn btn-ghost" onClick={() => setUrl("")} disabled={status === "uploading"}>
+              <button type="button" className="btn btn-ghost btn-small" onClick={() => setUrl("")} disabled={status === "uploading"}>
+                <Icon name="trash" />
                 Retirer
               </button>
             )}

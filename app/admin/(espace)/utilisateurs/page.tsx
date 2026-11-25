@@ -15,7 +15,7 @@ export default async function UtilisateursAdmin() {
     <>
       <div className="page-head">
         <div>
-          <h1>Administrateurs</h1>
+          <h1>Les <strong>admins</strong></h1>
           <p>Toutes ces personnes peuvent modifier l&apos;ensemble du site.</p>
         </div>
       </div>
@@ -25,7 +25,7 @@ export default async function UtilisateursAdmin() {
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
-                <td><strong>{u.nom}</strong>{u.id === me.id && <> <span className="badge">vous</span></>}</td>
+                <td><strong>{u.nom}</strong>{u.id === me.id && <> <span className="badge badge-me">vous</span></>}</td>
                 <td>{u.email}</td>
                 <td className="num">{formatDate(u.createdAt)}</td>
                 <td className="actions">

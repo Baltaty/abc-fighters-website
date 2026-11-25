@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/admin/Icon";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { getProduitById } from "@/lib/content/repository";
@@ -17,7 +18,7 @@ export default async function EditProduit({ params }: { params: Promise<{ id: st
   if (!produit) notFound();
   return (
     <>
-      <div className="breadcrumb"><Link href="/admin/produits">Boutique</Link> /</div>
+      <Link href="/admin/produits" className="breadcrumb"><Icon name="arrow-left" />Boutique</Link>
       <div className="page-head">
         <h1>{produit.titre}</h1>
         <DeleteButton action={deleteProduitAction} id={produit.id} confirmMessage={`Retirer « ${produit.titre} » de la boutique ?`} />

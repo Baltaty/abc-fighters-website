@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/admin/Icon";
 import { requireAdmin } from "@/lib/auth/session";
 import { isBlobConfigured } from "@/lib/storage";
 import { MatchForm } from "@/components/admin/MatchForm";
@@ -9,8 +10,8 @@ export default async function NouveauMatch() {
   await requireAdmin();
   return (
     <>
-      <div className="breadcrumb"><Link href="/admin/matchs">Matchs</Link> /</div>
-      <div className="page-head"><h1>Nouveau match</h1></div>
+      <Link href="/admin/matchs" className="breadcrumb"><Icon name="arrow-left" />Matchs</Link>
+      <div className="page-head"><h1>Nouveau <strong>match</strong></h1></div>
       <MatchForm blobEnabled={isBlobConfigured()} />
     </>
   );

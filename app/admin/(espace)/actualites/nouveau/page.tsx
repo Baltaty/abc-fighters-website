@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/admin/Icon";
 import { requireAdmin } from "@/lib/auth/session";
 import { getCategories } from "@/lib/content/repository";
 import { isBlobConfigured } from "@/lib/storage";
@@ -10,8 +11,8 @@ export default async function NouvelleActualite() {
   await requireAdmin();
   return (
     <>
-      <div className="breadcrumb"><Link href="/admin/actualites">Actualités</Link> /</div>
-      <div className="page-head"><h1>Nouvelle actualité</h1></div>
+      <Link href="/admin/actualites" className="breadcrumb"><Icon name="arrow-left" />Actualités</Link>
+      <div className="page-head"><h1>Nouvelle <strong>actualité</strong></h1></div>
       <ActualiteForm categories={await getCategories()} blobEnabled={isBlobConfigured()} />
     </>
   );

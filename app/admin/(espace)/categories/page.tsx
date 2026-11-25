@@ -14,7 +14,7 @@ export default async function CategoriesAdmin() {
     <>
       <div className="page-head">
         <div>
-          <h1>Catégories</h1>
+          <h1>Les <strong>catégories</strong></h1>
           <p>L&apos;étiquette affichée sur chaque carte d&apos;actualité.</p>
         </div>
       </div>

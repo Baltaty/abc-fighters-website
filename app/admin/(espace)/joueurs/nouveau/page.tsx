@@ -11,7 +11,7 @@ export default async function NouveauJoueur({ searchParams }: { searchParams: Pr
   return (
     <>
       <div className="breadcrumb"><Link href={`/admin/joueurs?equipe=${equipe}`}>Effectifs</Link> /</div>
-      <div className="page-head"><h1>Ajouter un joueur</h1></div>
+      <div className="page-head"><h1>Nouveau <strong>joueur</strong></h1></div>
       <JoueurForm equipe={equipe} blobEnabled={isBlobConfigured()} />
     </>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/admin/Icon";
 import { requireAdmin } from "@/lib/auth/session";
 import { getMatchsAdmin } from "@/lib/content/repository";
 import { formatDateTime } from "@/lib/admin/format";
@@ -13,14 +14,14 @@ export default async function MatchsAdmin() {
     <>
       <div className="page-head">
         <div>
-          <h1>Matchs</h1>
+          <h1>Les <strong>matchs</strong></h1>
           <p>Le match le plus proche alimente le compte à rebours de l&apos;accueil ; tous apparaissent dans le calendrier.</p>
         </div>
-        <Link href="/admin/matchs/nouveau" className="btn btn-primary">Nouveau match</Link>
+        <Link href="/admin/matchs/nouveau" className="btn btn-primary"><Icon name="plus" />Nouveau match</Link>
       </div>
       <div className="table-wrap">
         {matchs.length === 0 ? (
-          <div className="empty"><p>Aucun match.</p><Link href="/admin/matchs/nouveau" className="btn btn-primary">Ajouter un match</Link></div>
+          <div className="empty"><Icon name="whistle" /><p>Aucun match.</p><Link href="/admin/matchs/nouveau" className="btn btn-primary"><Icon name="plus" />Ajouter un match</Link></div>
         ) : (
           <table className="data">
             <thead><tr><th>Affiche</th><th>Compétition</th><th>Date</th><th>Lieu</th><th></th></tr></thead>
@@ -34,7 +35,7 @@ export default async function MatchsAdmin() {
                     {m.date < now && <span className="badge badge-past">Passé</span>}
                   </td>
                   <td>{m.lieu ?? "—"}</td>
-                  <td className="actions"><Link className="btn btn-small" href={`/admin/matchs/${m.id}`}>Modifier</Link></td>
+                  <td className="actions"><Link className="btn btn-small btn-outline" href={`/admin/matchs/${m.id}`}>Modifier</Link></td>
                 </tr>
               ))}
             </tbody>

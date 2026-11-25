@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/admin/Icon";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { getPartenaireById } from "@/lib/content/repository";
@@ -17,7 +18,7 @@ export default async function EditPartenaire({ params }: { params: Promise<{ id:
   if (!partenaire) notFound();
   return (
     <>
-      <div className="breadcrumb"><Link href="/admin/partenaires">Partenaires</Link> /</div>
+      <Link href="/admin/partenaires" className="breadcrumb"><Icon name="arrow-left" />Partenaires</Link>
       <div className="page-head">
         <h1>{partenaire.nom}</h1>
         <DeleteButton action={deletePartenaireAction} id={partenaire.id} confirmMessage={`Retirer ${partenaire.nom} des partenaires ?`} />

@@ -3,6 +3,7 @@
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/admin/actions";
+import { Icon } from "./Icon";
 
 const ErrorsContext = createContext<Record<string, string>>({});
 export const useFieldError = (name: string) => useContext(ErrorsContext)[name];
@@ -35,9 +36,9 @@ export function AdminForm({ action, children, className, resetOnSuccess }: Props
 
   return (
     <form ref={ref} action={formAction} onSubmit={onSubmit} className={className ?? "admin-form"} noValidate>
-      {state?.message && <div className="alert alert-error" role="alert">{state.message}</div>}
-      {hasFieldErrors && <div className="alert alert-error" role="alert">Corrigez les champs signalés ci-dessous.</div>}
-      {state?.success && <div className="alert alert-success" role="status">{state.success}</div>}
+      {state?.message && <div className="alert alert-error" role="alert"><Icon name="close" />{state.message}</div>}
+      {hasFieldErrors && <div className="alert alert-error" role="alert"><Icon name="close" />Corrigez les champs signalés ci-dessous.</div>}
+      {state?.success && <div className="alert alert-success" role="status"><Icon name="check" />{state.success}</div>}
       <PendingContext.Provider value={isPending}>
         <ErrorsContext.Provider value={state?.errors ?? {}}>{children}</ErrorsContext.Provider>
       </PendingContext.Provider>

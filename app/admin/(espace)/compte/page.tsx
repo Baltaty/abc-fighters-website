@@ -12,7 +12,7 @@ export default async function CompteAdmin() {
     <>
       <div className="page-head">
         <div>
-          <h1>Mon mot de passe</h1>
+          <h1>Mot de <strong>passe</strong></h1>
           <p>Connecté en tant que {me.email}.</p>
         </div>
       </div>

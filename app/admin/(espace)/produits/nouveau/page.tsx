@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/admin/Icon";
 import { requireAdmin } from "@/lib/auth/session";
 import { isBlobConfigured } from "@/lib/storage";
 import { ProduitForm } from "@/components/admin/ProduitForm";
@@ -9,8 +10,8 @@ export default async function NouveauProduit() {
   await requireAdmin();
   return (
     <>
-      <div className="breadcrumb"><Link href="/admin/produits">Boutique</Link> /</div>
-      <div className="page-head"><h1>Ajouter un produit</h1></div>
+      <Link href="/admin/produits" className="breadcrumb"><Icon name="arrow-left" />Boutique</Link>
+      <div className="page-head"><h1>Nouveau <strong>produit</strong></h1></div>
       <ProduitForm blobEnabled={isBlobConfigured()} />
     </>
   );

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { slamDunk } from "../fonts";
+import "./icons.css";
 import "./admin.css";
 
 export const metadata: Metadata = {
@@ -8,11 +10,13 @@ export const metadata: Metadata = {
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr-FR" suppressHydrationWarning>
+    <html lang="fr-FR" className={slamDunk.variable} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/abc.svg" type="image/svg+xml" />
       </head>
-      <body className="admin-body" suppressHydrationWarning>{children}</body>
+      <body className="admin-body" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }

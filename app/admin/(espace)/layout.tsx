@@ -2,45 +2,53 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/session";
 import { logoutAction } from "../actions";
 import { NavLink } from "@/components/admin/NavLink";
+import { Icon } from "@/components/admin/Icon";
 
 export default async function EspaceLayout({ children }: { children: React.ReactNode }) {
   const user = await requireAdmin();
   return (
     <div className="admin-shell">
-      <nav className="admin-nav" aria-label="Administration">
+      <header className="admin-header">
         <Link href="/admin" className="admin-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/abc-logo-white.svg" alt="" width={36} height={36} />
-          <span>ABC Admin</span>
+          <img src="/abc.svg" alt="" width={40} height={40} />
+          <span>ABC <em>Admin</em></span>
         </Link>
+        <div className="header-actions">
+          <span className="header-user"><Icon name="profile" />{user.nom}</span>
+          <a href="/" target="_blank" rel="noopener" className="header-link"><Icon name="eye" />Voir le site</a>
+          <form action={logoutAction}>
+            <button type="submit" className="header-link"><Icon name="logout" />Déconnexion</button>
+          </form>
+        </div>
+      </header>
+      <div className="admin-strip" aria-hidden="true" />
+
+      <nav className="admin-nav" aria-label="Administration">
         <div className="admin-nav-group">
-          <NavLink href="/admin" exact>Tableau de bord</NavLink>
+          <NavLink href="/admin" icon="dashboard" exact>Tableau de bord</NavLink>
         </div>
         <div className="admin-nav-group">
           <div className="admin-nav-title">Contenu</div>
-          <NavLink href="/admin/actualites">Actualités</NavLink>
-          <NavLink href="/admin/categories">Catégories</NavLink>
-          <NavLink href="/admin/matchs">Matchs</NavLink>
+          <NavLink href="/admin/actualites" icon="datasheet">Actualités</NavLink>
+          <NavLink href="/admin/categories" icon="checklist">Catégories</NavLink>
+          <NavLink href="/admin/matchs" icon="whistle">Matchs</NavLink>
         </div>
         <div className="admin-nav-group">
           <div className="admin-nav-title">Club</div>
-          <NavLink href="/admin/joueurs">Effectifs</NavLink>
-          <NavLink href="/admin/partenaires">Partenaires</NavLink>
-          <NavLink href="/admin/produits">Boutique</NavLink>
+          <NavLink href="/admin/joueurs" icon="jersey">Effectifs</NavLink>
+          <NavLink href="/admin/partenaires" icon="heart">Partenaires</NavLink>
+          <NavLink href="/admin/produits" icon="shirt">Boutique</NavLink>
         </div>
         <div className="admin-nav-group">
           <div className="admin-nav-title">Site</div>
-          <NavLink href="/admin/pages-legales/mentions-legales">Mentions légales</NavLink>
-          <NavLink href="/admin/pages-legales/confidentialite">Confidentialité</NavLink>
-          <NavLink href="/admin/utilisateurs">Administrateurs</NavLink>
-        </div>
-        <div className="admin-nav-footer">
-          <span>{user.nom}</span>
-          <Link href="/admin/compte">Mon mot de passe</Link>
-          <a href="/" target="_blank" rel="noopener">Voir le site ↗</a>
-          <form action={logoutAction}><button type="submit">Se déconnecter</button></form>
+          <NavLink href="/admin/pages-legales/mentions-legales" icon="lock">Mentions légales</NavLink>
+          <NavLink href="/admin/pages-legales/confidentialite" icon="lock">Confidentialité</NavLink>
+          <NavLink href="/admin/utilisateurs" icon="user">Administrateurs</NavLink>
+          <NavLink href="/admin/compte" icon="settings">Mon mot de passe</NavLink>
         </div>
       </nav>
+
       <main className="admin-main">{children}</main>
     </div>
   );

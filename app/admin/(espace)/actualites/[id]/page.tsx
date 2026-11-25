@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/admin/Icon";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { getActualiteById, getCategories } from "@/lib/content/repository";
@@ -17,11 +18,11 @@ export default async function EditActualite({ params }: { params: Promise<{ id: 
   if (!actualite) notFound();
   return (
     <>
-      <div className="breadcrumb"><Link href="/admin/actualites">Actualités</Link> /</div>
+      <Link href="/admin/actualites" className="breadcrumb"><Icon name="arrow-left" />Actualités</Link>
       <div className="page-head">
         <h1>{actualite.titre}</h1>
         <div className="quick-links">
-          {actualite.publie && <a className="btn" href={`/actualites/${actualite.slug}`} target="_blank" rel="noopener">Voir sur le site ↗</a>}
+          {actualite.publie && <a className="btn btn-outline" href={`/actualites/${actualite.slug}`} target="_blank" rel="noopener"><Icon name="eye" />Voir sur le site</a>}
           <DeleteButton action={deleteActualiteAction} id={actualite.id} confirmMessage={`Supprimer définitivement « ${actualite.titre} » ?`} />
         </div>
       </div>
