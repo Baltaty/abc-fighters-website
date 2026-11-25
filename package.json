@@ -6,27 +6,45 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file=.env.local scripts/migrate.ts",
+    "db:import": "tsx --env-file=.env.local scripts/import-content.ts",
+    "admin:create": "tsx --env-file=.env.local scripts/create-admin.ts"
   },
   "dependencies": {
     "@lottiefiles/dotlottie-react": "^0.19.0",
-    "@sanity/image-url": "^2.1.1",
+    "@portabletext/to-html": "^6.0.0",
+    "@tiptap/extension-image": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/react": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
+    "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^3.11.4",
+    "drizzle-orm": "^0.45.4",
     "embla-carousel-react": "^8.6.0",
     "next": "16.2.4",
-    "next-sanity": "^12.3.0",
+    "pg": "^8.23.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "resend": "^6.12.2"
+    "resend": "^6.12.2",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
-    "@sanity/vision": "^5.22.0",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

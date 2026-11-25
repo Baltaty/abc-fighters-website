@@ -1,8 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useUpcomingMatches } from "./useUpcomingMatches";
 
 type Match = {
-  _id: string;
+  id: number | string;
   competition: string;
   date: string;
   domicile: string;
@@ -17,7 +18,7 @@ function pad(n: number) {
 }
 
 export default function NextGameCounter({ matches }: { matches: Match[] }) {
-  const nextMatch = matches[0] ?? null;
+  const nextMatch = useUpcomingMatches(matches)[0] ?? null;
   const timestamp = nextMatch ? new Date(nextMatch.date).getTime() : null;
 
   const [timeLeft, setTimeLeft] = useState({ j: 0, h: 0, m: 0, s: 0 });

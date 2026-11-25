@@ -1,14 +1,16 @@
-type Article = {
-  _id: string;
+import ResponsiveImage from "./ResponsiveImage";
+
+export type NewsCard = {
+  id: number;
   titre: string;
-  slug: { current: string };
-  date: string;
-  categorie?: string;
-  resume?: string;
-  imageUrl?: string;
+  slug: string;
+  date: Date;
+  categorie?: string | null;
+  resume?: string | null;
+  imageUrl?: string | null;
 };
 
-export default function NewsSection({ articles }: { articles: Article[] }) {
+export default function NewsSection({ articles }: { articles: NewsCard[] }) {
   return (
     <section className="pbb-block last-news alignwide" style={{ display: "block" }}>
       <div className="title flex-columns medium-flex">
@@ -27,11 +29,10 @@ export default function NewsSection({ articles }: { articles: Article[] }) {
       ) : (
         <div className="home-news-grid">
           {articles.map((article) => (
-            <a key={article._id} href={`/actualites/${article.slug.current}`} className="actu-card actu-card--small">
+            <a key={article.id} href={`/actualites/${article.slug}`} className="actu-card actu-card--small">
               {article.imageUrl && (
                 <div className="actu-card__image">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={article.imageUrl} alt={article.titre} width={433} height={258} />
+                  <ResponsiveImage src={article.imageUrl} alt={article.titre} width={990} height={557} sizes="(max-width: 768px) 100vw, 33vw" />
                 </div>
               )}
               <div className="actu-card__content">

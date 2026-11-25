@@ -1,28 +1,10 @@
 "use client";
 import useEmblaCarousel from "embla-carousel-react";
+import ResponsiveImage from "./ResponsiveImage";
 
-const shopItems = [
-  {
-    href: "https://flexxnow.com/collections/abc-fighters",
-    image: "/maillots/maillot-domicile-abc.jpg",
-    tags: ["Tenues officielles"],
-    title: "Maillot Domicile ABC",
-  },
-  {
-    href: "https://flexxnow.com/collections/abc-fighters",
-    image: "/maillots/maillot-exterieur-abc.jpg",
-    tags: ["Tenues officielles"],
-    title: "Maillot Extérieur ABC",
-  },
-  {
-    href: "https://flexxnow.com/collections/abc-fighters",
-    image: "/maillots/maillot-third-abc.jpg",
-    tags: ["Tenues officielles"],
-    title: "Maillot Third ABC",
-  },
-];
+export type ShopItem = { id: number; href: string; image: string; tags: string[]; title: string };
 
-export default function ShopSection() {
+export default function ShopSection({ items: shopItems }: { items: ShopItem[] }) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false, align: "start", containScroll: "trimSnaps" });
 
   return (
@@ -35,12 +17,11 @@ export default function ShopSection() {
       <div className="cards-slider embla" ref={emblaRef}>
         <div className="embla__container">
           {shopItems.map((item, i) => (
-            <div key={i} className="embla__slide slide">
+            <div key={item.id} className="embla__slide slide">
               <div className="shop-card">
                 <a href={item.href}>
                   <div className="thumbnail">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={item.image} alt="" width={600} height={698} loading={i === 0 ? "eager" : "lazy"} />
+                    <ResponsiveImage src={item.image} alt="" width={600} height={698} sizes="(max-width: 768px) 80vw, 33vw" priority={i === 0} />
                   </div>
                   <div className="hover">
                     <div className="tags">

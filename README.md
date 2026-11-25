@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Site de l'Abidjan Basketball Club
 
-## Getting Started
+Site public + backoffice (`/admin`) en Next.js 16. Le contenu est stocké dans **Postgres** (Neon), les images dans **Vercel Blob**.
 
-First, run the development server:
+## Ce que gère l'admin
+
+| Section | Utilisé sur le site |
+|---|---|
+| Actualités (texte riche, image, brouillon/publiée) + catégories | Accueil, `/actualites`, `/actualites/[slug]` |
+| Matchs | Compte à rebours et calendrier de l'accueil |
+| Effectifs masculin / féminin (ordre réglable) | `/effectif-masculin`, `/effectif-feminin` |
+| Partenaires (ordre réglable) | `/partenaires` et bandeau du pied de page |
+| Boutique | Carrousel « Boutique officielle » de l'accueil |
+| Mentions légales, confidentialité | `/mentions-legales`, `/confidentialite` |
+| Administrateurs, mot de passe | — |
+
+Chaque enregistrement régénère immédiatement les pages concernées (`lib/revalidate.ts`).
+
+## Variables d'environnement
+
+| Variable | Rôle |
+|---|---|
+| `DATABASE_URL` | Connexion Postgres (fournie par l'intégration Neon) |
+| `BLOB_READ_WRITE_TOKEN` | Stockage des images (fourni par Vercel Blob) |
+| `SESSION_SECRET` | Signature des sessions admin, 32 caractères minimum (`openssl rand -base64 48`) |
+| `RESEND_API_KEY` | Envoi du formulaire de contact |
+
+Sans `BLOB_READ_WRITE_TOKEN`, en développement uniquement, les images sont écrites dans `public/uploads/`.
+
+## Mise en production (une seule fois)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+vercel install neon --name abc-fighters-db         # base Postgres, ajoute DATABASE_URL au projet
+vercel blob create-store abc-fighters-images --access public   # puis connecter le store au projet
+vercel env add SESSION_SECRET production          # valeur : openssl rand -base64 48
+vercel env pull .env.production.local --yes
+
+# Créer les tables, importer le contenu Sanity + l'existant, créer le premier admin
+npx tsx --env-file=.env.production.local scripts/migrate.ts
+npx tsx --env-file=.env.production.local scripts/import-content.ts
+npx tsx --env-file=.env.production.local scripts/create-admin.ts vous@exemple.com "Votre Nom"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+L'import lit `sanity-export/` (non versionné) : `data.ndjson` + `images/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Développement
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev            # http://localhost:3000 — admin sur /admin
+npm test               # tests unitaires + intégration (base Postgres *_test requise)
+npm run typecheck
+npm run db:generate    # après modification de lib/db/schema.ts
+npm run db:migrate
+npm run admin:create -- email@exemple.com "Nom"
+```
 
-## Learn More
+Les tests d'intégration utilisent `TEST_DATABASE_URL` (par défaut `postgres://postgres@localhost:54329/abc_test`) ; le nom de la base doit finir par `_test`.
 
-To learn more about Next.js, take a look at the following resources:
+## Organisation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/(site)/` — site public ; `app/admin/` — backoffice (layout, styles et actions serveur séparés)
+- `lib/db/` — schéma Drizzle et connexion ; `drizzle/` — migrations SQL
+- `lib/content/repository.ts` — toutes les lectures/écritures de contenu
+- `lib/auth/` — mots de passe (scrypt), jetons de session signés, comptes admin
+- `components/admin/` — formulaires, éditeur de texte (Tiptap), envoi d'images

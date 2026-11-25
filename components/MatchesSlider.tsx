@@ -1,8 +1,9 @@
 "use client";
 import useEmblaCarousel from "embla-carousel-react";
+import { useUpcomingMatches } from "./useUpcomingMatches";
 
 type Match = {
-  _id: string;
+  id: number | string;
   competition: string;
   date: string;
   domicile: string;
@@ -17,8 +18,9 @@ type Match = {
 export default function MatchesSlider({ matches }: { matches: Match[] }) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false, align: "start" });
 
-  const items = matches.length > 0 ? matches : [{
-    _id: "placeholder",
+  const upcoming = useUpcomingMatches(matches);
+  const items = upcoming.length > 0 ? upcoming : [{
+    id: "placeholder",
     competition: "Championnat de Côte d'Ivoire",
     date: "",
     domicile: "Abidjan Basketball Club",
@@ -34,7 +36,7 @@ export default function MatchesSlider({ matches }: { matches: Match[] }) {
         <div className="matchs-slider embla" ref={emblaRef}>
           <div className="embla__container">
             {items.map((match) => (
-              <div key={match._id} className="embla__slide match-card center-align">
+              <div key={match.id} className="embla__slide match-card center-align">
                 <div className="competition-date">
                   <strong>{match.competition}</strong> <br/>
                   {match.date && new Date(match.date).toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}

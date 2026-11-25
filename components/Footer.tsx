@@ -1,11 +1,4 @@
-const partners = [
-  { name: "Betclic",      href: "https://www.betclic.com/",              img: "/partners-abc/betclic.png" },
-  { name: "Cosmos",       href: "#",                                      img: "/partners-abc/cosmos.png" },
-  { name: "Yango",        href: "https://yango.com/",                    img: "/partners-abc/yango.png" },
-  { name: "Omega Sports", href: "https://omegasportsholding.com/",       img: "/partners-abc/omegasport.png" },
-  { name: "FLEXX",        href: "https://flexxnow.com/",                 img: "/partners-abc/flexx.png" },
-  { name: "Lapaire",      href: "https://en-bj.lapaire.africa/",         img: "/partners-abc/lapaire.png" },
-];
+import { getPartenaires } from "@/lib/content/repository";
 
 const col1Links = [
   { label: "Accueil", href: "/" },
@@ -16,7 +9,7 @@ const col1Links = [
 ];
 
 const col2Links = [
-  { label: "Boutique", href: "https://flexxnow.com" },
+  { label: "Boutique", href: "https://flexxnow.com/collections/abc-fighters" },
   { label: "Actualités", href: "/actualites" },
 ];
 
@@ -33,7 +26,8 @@ const socialLinks = [
   { cls: "tiktok", icon: "icon-tiktok", href: "https://www.tiktok.com/@abc_fighters", label: "TikTok" },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const partners = (await getPartenaires()).map((p) => ({ name: p.nom, href: p.lien ?? "#", img: p.logoUrl }));
   return (
     <footer className="page-footer">
       <div className="partners-ticker-wrap">
