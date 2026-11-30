@@ -91,6 +91,45 @@ describe("matchs", () => {
   });
 });
 
+describe("équipes adverses", () => {
+  it("compose le match à partir de l'équipe ABC et de l'adversaire, à domicile ou à l'extérieur", async () => {
+    const asa = await repo.saveAdversaire({ nom: "ASA", logoUrl: "/asa.png" });
+    const home = await repo.saveMatch({ competition: "Ligue", date: null, equipe: "masculine", adversaireId: asa.id, abcDomicile: true });
+    expect(home).toMatchObject({ domicile: "ABC", logoDomicileUrl: null, exterieur: "ASA", logoExterieurUrl: "/asa.png" });
+    const away = await repo.saveMatch({ competition: "Ligue", date: null, equipe: "feminine", adversaireId: asa.id, abcDomicile: false });
+    expect(away).toMatchObject({ domicile: "ASA", logoDomicileUrl: "/asa.png", exterieur: "ABC Dames", logoExterieurUrl: null });
+    expect((await repo.getAdversaires())[0].nbMatchs).toBe(2);
+  });
+
+  it("répercute le nouveau nom et le nouveau logo sur les matchs existants", async () => {
+    const asa = await repo.saveAdversaire({ nom: "ASA", logoUrl: "/asa.png" });
+    await repo.saveMatch({ competition: "Ligue", date: null, equipe: "masculine", adversaireId: asa.id, abcDomicile: true });
+    await repo.saveMatch({ competition: "Ligue", date: null, equipe: "espoir", adversaireId: asa.id, abcDomicile: false });
+    await repo.saveMatch({ competition: "Ligue", date: null, domicile: "ABC", exterieur: "Autre" });
+    await repo.saveAdversaire({ id: asa.id, nom: "ASA Abidjan", logoUrl: "/asa-2.png" });
+    const list = await repo.getMatchsAdmin();
+    expect(list.map((m) => [m.domicile, m.logoDomicileUrl, m.exterieur, m.logoExterieurUrl])).toEqual(
+      expect.arrayContaining([
+        ["ABC", null, "ASA Abidjan", "/asa-2.png"],
+        ["ASA Abidjan", "/asa-2.png", "ABC Espoirs", null],
+        ["ABC", null, "Autre", null],
+      ]),
+    );
+  });
+
+  it("garde les matchs quand on supprime l'équipe adverse", async () => {
+    const asa = await repo.saveAdversaire({ nom: "ASA" });
+    const m = await repo.saveMatch({ competition: "Ligue", date: null, equipe: "masculine", adversaireId: asa.id, abcDomicile: true });
+    await repo.deleteAdversaire(asa.id);
+    expect(await repo.getMatchById(m.id)).toMatchObject({ exterieur: "ASA", adversaireId: null });
+  });
+
+  it("refuse deux équipes adverses du même nom", async () => {
+    await repo.saveAdversaire({ nom: "ASA" });
+    await expect(repo.saveAdversaire({ nom: "ASA" })).rejects.toThrow();
+  });
+});
+
 describe("pages légales", () => {
   it("crée puis met à jour une page par type", async () => {
     await repo.savePageLegale("mentions-legales", "<p>v1</p>");

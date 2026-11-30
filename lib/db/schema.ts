@@ -55,6 +55,14 @@ export const actualites = pgTable(
   (t) => [uniqueIndex("actualites_slug_idx").on(t.slug), index("actualites_date_idx").on(t.date)],
 );
 
+// Équipes adverses : saisies une fois (nom + logo), puis choisies dans le formulaire des matchs.
+export const adversaires = pgTable("adversaires", {
+  id: serial("id").primaryKey(),
+  nom: text("nom").notNull().unique(),
+  logoUrl: text("logo_url"),
+  ...timestamps,
+});
+
 export const matchs = pgTable(
   "matchs",
   {
@@ -63,6 +71,11 @@ export const matchs = pgTable(
     // Vide tant que la date n'est pas fixée (championnat aux dates mouvantes).
     date: timestamp("date", { withTimezone: true }),
     journee: integer("journee"),
+    // Équipe ABC et adversaire choisis dans l'admin. Les noms et logos ci-dessous en sont
+    // déduits à l'enregistrement, et suivent les modifications de l'adversaire.
+    equipe: equipeEnum("equipe"),
+    adversaireId: integer("adversaire_id").references(() => adversaires.id, { onDelete: "set null" }),
+    abcDomicile: boolean("abc_domicile").notNull().default(true),
     domicile: text("domicile").notNull(),
     exterieur: text("exterieur").notNull(),
     logoDomicileUrl: text("logo_domicile_url"),
@@ -154,6 +167,7 @@ export const reglages = pgTable("reglages", {
 export type Actualite = typeof actualites.$inferSelect;
 export type Categorie = typeof categories.$inferSelect;
 export type Match = typeof matchs.$inferSelect;
+export type Adversaire = typeof adversaires.$inferSelect;
 export type PageLegale = typeof pagesLegales.$inferSelect;
 export type Joueur = typeof joueurs.$inferSelect;
 export type Partenaire = typeof partenaires.$inferSelect;

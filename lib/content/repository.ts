@@ -4,6 +4,7 @@ import {
   actualites,
   categories,
   matchs,
+  adversaires,
   pagesLegales,
   joueurs,
   partenaires,
@@ -18,6 +19,7 @@ import {
 } from "@/lib/db/schema";
 import { slugify } from "@/lib/slug";
 import { trierSaisons } from "@/lib/saison";
+import { equipeInfo } from "@/lib/equipes";
 
 // ─── Actualités ──────────────────────────────────────────────────────────────
 
@@ -133,20 +135,42 @@ export async function deleteCategorie(id: number) {
 
 // ─── Matchs ──────────────────────────────────────────────────────────────────
 
-export type MatchInput = {
+type MatchCommon = {
   id?: number;
   competition: string;
   date: Date | null;
   journee?: number | null;
-  domicile: string;
-  exterieur: string;
-  logoDomicileUrl?: string | null;
-  logoExterieurUrl?: string | null;
   lieu?: string | null;
   lienBilletterie?: string | null;
   diffusionLabel?: string | null;
   diffusionUrl?: string | null;
 };
+
+// Soit l'équipe ABC contre un adversaire enregistré (cas normal, depuis l'admin),
+// soit les deux équipes saisies à la main (anciens matchs, import).
+export type MatchInput = MatchCommon &
+  (
+    | { equipe: Equipe; adversaireId: number; abcDomicile: boolean }
+    | { domicile: string; exterieur: string; logoDomicileUrl?: string | null; logoExterieurUrl?: string | null }
+  );
+
+async function resolveEquipes(input: MatchInput) {
+  if (!("adversaireId" in input)) {
+    const { domicile, exterieur, logoDomicileUrl, logoExterieurUrl } = input;
+    return { domicile, exterieur, logoDomicileUrl, logoExterieurUrl, equipe: null, adversaireId: null, abcDomicile: true };
+  }
+  const adv = await getAdversaireById(input.adversaireId);
+  if (!adv) throw new Error("Équipe adverse introuvable.");
+  // Logo ABC laissé vide : le site affiche le logo du club défini dans les réglages.
+  const abc = { nom: equipeInfo(input.equipe)?.nomMatch ?? "ABC", logo: null };
+  const autre = { nom: adv.nom, logo: adv.logoUrl };
+  const [dom, ext] = input.abcDomicile ? [abc, autre] : [autre, abc];
+  return {
+    domicile: dom.nom, logoDomicileUrl: dom.logo,
+    exterieur: ext.nom, logoExterieurUrl: ext.logo,
+    equipe: input.equipe, adversaireId: adv.id, abcDomicile: input.abcDomicile,
+  };
+}
 
 // Admin : d'abord les matchs à programmer (sans date), puis du plus récent au plus ancien.
 export async function getMatchsAdmin() {
@@ -183,7 +207,8 @@ export async function getMatchs() {
 export type PublicMatch = Awaited<ReturnType<typeof getMatchs>>[number];
 
 export async function saveMatch(input: MatchInput) {
-  const { id, ...values } = input;
+  const { id, competition, date, journee, lieu, lienBilletterie, diffusionLabel, diffusionUrl } = input;
+  const values = { competition, date, journee, lieu, lienBilletterie, diffusionLabel, diffusionUrl, ...(await resolveEquipes(input)) };
   if (id) {
     const [row] = await getDb().update(matchs).set(values).where(eq(matchs.id, id)).returning();
     return row;
@@ -194,6 +219,53 @@ export async function saveMatch(input: MatchInput) {
 
 export async function deleteMatch(id: number) {
   await getDb().delete(matchs).where(eq(matchs.id, id));
+}
+
+// ─── Équipes adverses ────────────────────────────────────────────────────────
+
+export async function getAdversaires() {
+  return getDb()
+    .select({
+      id: adversaires.id,
+      nom: adversaires.nom,
+      logoUrl: adversaires.logoUrl,
+      // Colonnes qualifiées à la main : dans la sous-requête, un "id" nu désignerait matchs.id.
+      nbMatchs: sql<number>`(select count(*)::int from "matchs" m where m."adversaire_id" = "adversaires"."id")`,
+    })
+    .from(adversaires)
+    .orderBy(sql`lower(${adversaires.nom})`);
+}
+
+export async function getAdversaireById(id: number) {
+  const [row] = await getDb().select().from(adversaires).where(eq(adversaires.id, id)).limit(1);
+  return row ?? null;
+}
+
+export type AdversaireInput = { id?: number; nom: string; logoUrl?: string | null };
+
+// Un changement de nom ou de logo se répercute sur tous les matchs de cette équipe.
+export async function saveAdversaire(input: AdversaireInput) {
+  const { id, ...values } = input;
+  if (!id) {
+    const [row] = await getDb().insert(adversaires).values(values).returning();
+    return row;
+  }
+  return getDb().transaction(async (tx) => {
+    const [row] = await tx.update(adversaires).set(values).where(eq(adversaires.id, id)).returning();
+    if (!row) return row;
+    await tx.update(matchs)
+      .set({ domicile: row.nom, logoDomicileUrl: row.logoUrl })
+      .where(and(eq(matchs.adversaireId, id), eq(matchs.abcDomicile, false)));
+    await tx.update(matchs)
+      .set({ exterieur: row.nom, logoExterieurUrl: row.logoUrl })
+      .where(and(eq(matchs.adversaireId, id), eq(matchs.abcDomicile, true)));
+    return row;
+  });
+}
+
+// Les matchs déjà créés gardent le nom et le logo de l'équipe supprimée.
+export async function deleteAdversaire(id: number) {
+  await getDb().delete(adversaires).where(eq(adversaires.id, id));
 }
 
 // ─── Pages légales ───────────────────────────────────────────────────────────

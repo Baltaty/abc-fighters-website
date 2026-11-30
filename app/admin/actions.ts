@@ -12,6 +12,7 @@ import {
   parseActualite,
   parseCategorie,
   parseMatch,
+  parseAdversaire,
   parseJoueur,
   parsePartenaire,
   parseProduit,
@@ -139,6 +140,33 @@ export async function deleteMatchAction(fd: FormData) {
   if (id) await repo.deleteMatch(id);
   refreshSite("match");
   redirect("/admin/matchs");
+}
+
+// ─── Équipes adverses ────────────────────────────────────────────────────────
+
+export async function saveAdversaireAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = parseAdversaire(fd);
+  if (!parsed.ok) return { errors: parsed.errors };
+  try {
+    await repo.saveAdversaire({ id: idOf(fd), ...parsed.data });
+  } catch (e) {
+    if (/unique|duplicate/i.test(e instanceof Error ? e.message : "")) {
+      return { errors: { nom: "Une équipe porte déjà ce nom." } };
+    }
+    return failure(e);
+  }
+  refreshSite("adversaire");
+  revalidatePath("/admin/matchs");
+  redirect("/admin/adversaires");
+}
+
+export async function deleteAdversaireAction(fd: FormData) {
+  await requireAdmin();
+  const id = idOf(fd);
+  if (id) await repo.deleteAdversaire(id);
+  revalidatePath("/admin/matchs");
+  redirect("/admin/adversaires");
 }
 
 // ─── Pages légales ───────────────────────────────────────────────────────────

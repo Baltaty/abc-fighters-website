@@ -2,6 +2,7 @@ export type ContentKind =
   | "actualite"
   | "categorie"
   | "match"
+  | "adversaire"
   | "pageLegale"
   | "joueur"
   | "partenaire"
@@ -48,6 +49,7 @@ export function pathsFor(kind: ContentKind, variant?: string): RevalidateTarget[
     case "categorie":
       return [["/"], ["/actualites"], ARTICLES, ["/abc-cares"]];
     case "match":
+    case "adversaire":
     case "produit":
       return [["/"]];
     case "pageLegale":

@@ -1,6 +1,6 @@
 import { sanitizeRichText } from "@/lib/html";
 import type {
-  ActualiteInput, MatchInput, JoueurInput, PartenaireInput, ProduitInput, LegendeInput, ReseauInput, ReglagesInput,
+  ActualiteInput, MatchInput, AdversaireInput, JoueurInput, PartenaireInput, ProduitInput, LegendeInput, ReseauInput, ReglagesInput,
 } from "@/lib/content/repository";
 import { isSaison } from "@/lib/saison";
 import { reseauInfo } from "@/lib/reseaux";
@@ -129,22 +129,32 @@ export function parseCategorie(fd: FormData): Parsed<{ titre: string }> {
   return r.result({ titre: r.required("titre", "Le nom est obligatoire.") });
 }
 
-export function parseMatch(fd: FormData): Parsed<Omit<MatchInput, "id">> {
+const EQUIPES = ["masculine", "feminine", "espoir"] as const;
+
+export function parseAdversaire(fd: FormData): Parsed<Omit<AdversaireInput, "id">> {
+  const r = new Reader(fd);
+  return r.result({
+    nom: r.required("nom", "Le nom de l'équipe est obligatoire."),
+    logoUrl: r.url("logoUrl"),
+  });
+}
+
+export function parseMatch(fd: FormData): Parsed<Omit<Extract<MatchInput, { adversaireId: number }>, "id">> {
   const r = new Reader(fd);
   const data = {
     competition: r.required("competition", "La compétition est obligatoire."),
     // Facultative : un match du calendrier peut attendre sa date.
     date: r.optionalDate("date"),
     journee: r.int("journee", "Numéro de journée invalide.", { min: 1 }),
-    domicile: r.required("domicile", "L'équipe à domicile est obligatoire."),
-    exterieur: r.required("exterieur", "L'équipe à l'extérieur est obligatoire."),
-    logoDomicileUrl: r.url("logoDomicileUrl"),
-    logoExterieurUrl: r.url("logoExterieurUrl"),
+    equipe: r.oneOf("equipe", EQUIPES, "masculine", "Équipe inconnue."),
+    adversaireId: r.int("adversaireId", "Choisissez l'équipe adverse.", { min: 1 }) ?? 0,
+    abcDomicile: r.oneOf("terrain", ["domicile", "exterieur"] as const, "domicile", "Choix invalide.") === "domicile",
     lieu: r.optional("lieu"),
     lienBilletterie: r.url("lienBilletterie"),
     diffusionLabel: r.optional("diffusionLabel"),
     diffusionUrl: r.url("diffusionUrl"),
   };
+  if (!data.adversaireId && !r.errors.adversaireId) r.errors.adversaireId = "Choisissez l'équipe adverse.";
   if (data.diffusionLabel && !data.diffusionUrl && !r.errors.diffusionUrl) {
     r.errors.diffusionUrl = "Ajoutez le lien de diffusion, ou videz le nom de la chaîne.";
   }
@@ -154,7 +164,6 @@ export function parseMatch(fd: FormData): Parsed<Omit<MatchInput, "id">> {
   return r.result(data);
 }
 
-const EQUIPES = ["masculine", "feminine", "espoir"] as const;
 
 export function parseJoueur(fd: FormData): Parsed<Omit<JoueurInput, "id" | "ordre">> {
   const r = new Reader(fd);

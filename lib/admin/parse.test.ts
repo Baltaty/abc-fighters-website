@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  parseActualite, parseMatch, parseJoueur, parsePartenaire, parseProduit, parseCategorie, toDateTimeLocal, parseId,
+  parseActualite, parseMatch, parseAdversaire, parseJoueur, parsePartenaire, parseProduit, parseCategorie, toDateTimeLocal, parseId,
   parseLegende, parseReseau, parseReglages,
 } from "./parse";
 
@@ -38,7 +38,7 @@ describe("parseActualite", () => {
 describe("parseMatch", () => {
   it("valide les liens et la paire diffusion", () => {
     const r = parseMatch(fd({
-      competition: "Ligue", date: "2026-04-25T17:00", domicile: "ABC", exterieur: "ASA",
+      competition: "Ligue", date: "2026-04-25T17:00", adversaireId: "3",
       lienBilletterie: "javascript:alert(1)", diffusionLabel: "NCI", diffusionUrl: "",
     }));
     expect(r.ok).toBe(false);
@@ -48,16 +48,33 @@ describe("parseMatch", () => {
     }
   });
   it("accepte un match minimal", () => {
-    const r = parseMatch(fd({ competition: "Ligue", date: "2026-04-25T17:00", domicile: "ABC", exterieur: "ASA" }));
+    const r = parseMatch(fd({ competition: "Ligue", date: "2026-04-25T17:00", adversaireId: "3" }));
     expect(r.ok && r.data.lieu).toBeNull();
   });
   it("accepte un match sans date, avec son numéro de journée", () => {
-    const r = parseMatch(fd({ competition: "Ligue", date: "", journee: "7", domicile: "ABC", exterieur: "ASA" }));
+    const r = parseMatch(fd({ competition: "Ligue", date: "", journee: "7", adversaireId: "3" }));
     expect(r).toMatchObject({ ok: true, data: { date: null, journee: 7 } });
   });
+  it("compose le match à partir de l'équipe ABC, de l'adversaire et du terrain", () => {
+    const r = parseMatch(fd({ competition: "Ligue", equipe: "feminine", adversaireId: "3", terrain: "exterieur" }));
+    expect(r).toMatchObject({ ok: true, data: { equipe: "feminine", adversaireId: 3, abcDomicile: false } });
+    const def = parseMatch(fd({ competition: "Ligue", adversaireId: "3" }));
+    expect(def).toMatchObject({ ok: true, data: { equipe: "masculine", abcDomicile: true } });
+  });
+  it("exige un adversaire et une équipe ABC connue", () => {
+    const r = parseMatch(fd({ competition: "Ligue", equipe: "cadets", adversaireId: "" }));
+    expect(r).toMatchObject({ ok: false, errors: { equipe: expect.any(String), adversaireId: expect.any(String) } });
+  });
   it("refuse une date illisible et une journée négative", () => {
-    const r = parseMatch(fd({ competition: "Ligue", date: "demain", journee: "-1", domicile: "ABC", exterieur: "ASA" }));
+    const r = parseMatch(fd({ competition: "Ligue", date: "demain", journee: "-1", adversaireId: "3" }));
     expect(r).toMatchObject({ ok: false, errors: { date: expect.any(String), journee: expect.any(String) } });
+  });
+});
+
+describe("parseAdversaire", () => {
+  it("exige un nom, le logo est facultatif", () => {
+    expect(parseAdversaire(fd({ nom: "", logoUrl: "" }))).toMatchObject({ ok: false, errors: { nom: expect.any(String) } });
+    expect(parseAdversaire(fd({ nom: " ASA ", logoUrl: "" }))).toEqual({ ok: true, data: { nom: "ASA", logoUrl: null } });
   });
 });
 

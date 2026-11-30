@@ -34,6 +34,7 @@ export default async function EspaceLayout({ children }: { children: React.React
           <NavLink href="/admin/actualites" icon="datasheet">Actualités</NavLink>
           <NavLink href="/admin/categories" icon="checklist">Catégories</NavLink>
           <NavLink href="/admin/matchs" icon="whistle">Matchs</NavLink>
+          <NavLink href="/admin/adversaires" icon="field">Équipes adverses</NavLink>
         </div>
         <div className="admin-nav-group">
           <div className="admin-nav-title">Club</div>

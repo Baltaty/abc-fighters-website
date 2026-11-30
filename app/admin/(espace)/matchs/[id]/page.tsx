@@ -2,8 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/admin/Icon";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
-import { getMatchById } from "@/lib/content/repository";
-import { isBlobConfigured } from "@/lib/storage";
+import { getAdversaires, getMatchById } from "@/lib/content/repository";
 import { parseId } from "@/lib/admin/parse";
 import { MatchForm } from "@/components/admin/MatchForm";
 import { DeleteButton } from "@/components/admin/DeleteButton";
@@ -23,7 +22,7 @@ export default async function EditMatch({ params }: { params: Promise<{ id: stri
         <h1>{match.domicile} <strong>vs</strong> {match.exterieur}</h1>
         <DeleteButton action={deleteMatchAction} id={match.id} confirmMessage={`Supprimer le match ${match.domicile} vs ${match.exterieur} ?`} />
       </div>
-      <MatchForm match={match} blobEnabled={isBlobConfigured()} />
+      <MatchForm match={match} adversaires={await getAdversaires()} />
     </>
   );
 }
