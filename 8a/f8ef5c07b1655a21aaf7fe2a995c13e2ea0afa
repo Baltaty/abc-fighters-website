@@ -1,0 +1,21 @@
+app/(site)/partenaires/page.tsx
+  s_0c70df4768c7de::t_d806c63ca7cf63 53
+components/Footer.tsx
+  s_0c70df4768c7de::t_d806c63ca7cf63 25-27,38,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8af8ef5c07b1655a21aaf7fe2a995c13e2ea0afa",
+  "prompts": {},
+  "sessions": {
+    "s_0c70df4768c7de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a6ba845-6591-4d3d-b6f4-a03e02dde78e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Baltaty <illchangeafrica@gmail.com>"
+    }
+  }
+}
