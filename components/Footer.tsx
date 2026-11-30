@@ -22,10 +22,9 @@ const col3Links = [
   { label: "Mentions légales", href: "/mentions-legales" },
 ];
 
-export default async function Footer() {
-  const [partenaires, equipementiers, reseaux, { logoUrl }] = await Promise.all([
-    getPartenaires("partenaire"),
-    getPartenaires("equipementier"),
+export default async function Footer({ showPartners = true }: { showPartners?: boolean } = {}) {
+  const [partenaires, reseaux, { logoUrl }] = await Promise.all([
+    showPartners ? getPartenaires("partenaire") : Promise.resolve([]),
     getReseaux(),
     getReglages(),
   ]);
@@ -36,17 +35,7 @@ export default async function Footer() {
   });
   return (
     <footer className="page-footer">
-      {equipementiers.length > 0 && (
-        <div className="kit-supplier">
-          <span className="kit-supplier__label">Équipementier officiel</span>
-          {equipementiers.map((e) => (
-            <a key={e.id} href={e.lien ?? "#"} target="_blank" rel="noopener" title={e.nom}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={e.logoUrl} alt={e.nom} height={60} />
-            </a>
-          ))}
-        </div>
-      )}
+      {partners.length > 0 && (
       <div className="partners-ticker-wrap">
         <div aria-hidden="true" className="pattern-strip-bar" />
         <div className="partners-ticker">
@@ -61,6 +50,7 @@ export default async function Footer() {
       </div>
         <div aria-hidden="true" className="pattern-strip-bar" />
       </div>
+      )}
       <div className="alignwide">
         <div className="flex-columns">
           <div className="footer-column footer-col-1">

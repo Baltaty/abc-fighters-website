@@ -435,27 +435,6 @@ footer.page-footer .social-menu {
   .palmares-grid { grid-template-columns: 1fr; }
 }
 
-/* Équipementier officiel (pied de page, au-dessus du bandeau partenaires) */
-.kit-supplier {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  padding: 28px 20px;
-}
-.kit-supplier__label {
-  font-family: var(--font-slam-dunk), sans-serif;
-  font-size: 1.4em;
-  text-transform: uppercase;
-  color: #fff;
-}
-.kit-supplier img {
-  height: 60px;
-  width: auto;
-  object-fit: contain;
-  filter: brightness(0) invert(1);
-}
-
 /* Hall of Fame (page Histoire) */
 .hall-of-fame {
   display: grid;
@@ -542,7 +521,6 @@ footer.page-footer .social-menu {
 
 @media only screen and (max-width: 768px) {
   .hall-of-fame { grid-template-columns: 1fr; }
-  .kit-supplier { flex-direction: column; gap: 16px; }
 }
 @media only screen and (min-width: 769px) and (max-width: 1100px) {
   .hall-of-fame { grid-template-columns: repeat(2, 1fr); }

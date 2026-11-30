@@ -50,7 +50,7 @@ export default async function PartenairesPage() {
         ))}
       </main>
 
-      <Footer />
+      <Footer showPartners={false} />
     </>
   );
 }
