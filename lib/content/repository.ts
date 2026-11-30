@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, ne, sql, like, or, max } from "drizzle-orm";
+import { and, asc, desc, eq, ne, sql, like, or, max, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   actualites,
@@ -8,10 +8,16 @@ import {
   joueurs,
   partenaires,
   produits,
+  hallOfFame,
+  reseauxSociaux,
+  reglages,
   type Equipe,
   type PageLegaleType,
+  type PartenaireType,
+  type Reglages,
 } from "@/lib/db/schema";
 import { slugify } from "@/lib/slug";
+import { trierSaisons } from "@/lib/saison";
 
 // ─── Actualités ──────────────────────────────────────────────────────────────
 
@@ -29,9 +35,12 @@ const actualiteColumns = {
 
 export type ActualiteListItem = Awaited<ReturnType<typeof getActualites>>[number];
 
-export async function getActualites(opts: { limit?: number; excludeSlug?: string; includeDrafts?: boolean } = {}) {
+export async function getActualites(
+  opts: { limit?: number; excludeSlug?: string; includeDrafts?: boolean; categorieId?: number } = {},
+) {
   const filters = [];
   if (!opts.includeDrafts) filters.push(eq(actualites.publie, true));
+  if (opts.categorieId) filters.push(eq(actualites.categorieId, opts.categorieId));
   if (opts.excludeSlug) filters.push(ne(actualites.slug, opts.excludeSlug));
   const q = getDb()
     .select(actualiteColumns)
@@ -127,7 +136,8 @@ export async function deleteCategorie(id: number) {
 export type MatchInput = {
   id?: number;
   competition: string;
-  date: Date;
+  date: Date | null;
+  journee?: number | null;
   domicile: string;
   exterieur: string;
   logoDomicileUrl?: string | null;
@@ -138,8 +148,9 @@ export type MatchInput = {
   diffusionUrl?: string | null;
 };
 
+// Admin : d'abord les matchs à programmer (sans date), puis du plus récent au plus ancien.
 export async function getMatchsAdmin() {
-  return getDb().select().from(matchs).orderBy(desc(matchs.date));
+  return getDb().select().from(matchs).orderBy(sql`${matchs.date} DESC NULLS FIRST`, asc(matchs.journee), asc(matchs.id));
 }
 
 export async function getMatchById(id: number) {
@@ -149,11 +160,16 @@ export async function getMatchById(id: number) {
 
 // Forme attendue par les composants du site (compte à rebours, slider).
 export async function getMatchs() {
-  const rows = await getDb().select().from(matchs).orderBy(asc(matchs.date), asc(matchs.id));
+  // Les matchs sans date (« à confirmer ») viennent après les autres, dans l'ordre des journées.
+  const rows = await getDb()
+    .select()
+    .from(matchs)
+    .orderBy(sql`${matchs.date} ASC NULLS LAST`, sql`${matchs.journee} ASC NULLS LAST`, asc(matchs.id));
   return rows.map((m) => ({
     id: m.id,
     competition: m.competition,
-    date: m.date.toISOString(),
+    date: m.date ? m.date.toISOString() : null,
+    journee: m.journee ?? undefined,
     domicile: m.domicile,
     exterieur: m.exterieur,
     logoDomicileUrl: m.logoDomicileUrl ?? undefined,
@@ -196,15 +212,26 @@ export async function savePageLegale(type: PageLegaleType, contenu: string) {
 
 // ─── Listes ordonnées : joueurs, partenaires, produits ───────────────────────
 
-const orderedTables = { joueur: joueurs, partenaire: partenaires, produit: produits } as const;
+const orderedTables = {
+  joueur: joueurs,
+  partenaire: partenaires,
+  produit: produits,
+  legende: hallOfFame,
+  reseau: reseauxSociaux,
+} as const;
 export type OrderedKind = keyof typeof orderedTables;
 
-async function nextOrdre(kind: OrderedKind, equipe?: Equipe) {
+async function nextOrdre(kind: Exclude<OrderedKind, "joueur">) {
   const table = orderedTables[kind];
+  const [row] = await getDb().select({ value: max(table.ordre) }).from(table);
+  return (row?.value ?? 0) + 1;
+}
+
+async function nextOrdreJoueur(equipe: Equipe, saison: string) {
   const [row] = await getDb()
-    .select({ value: max(table.ordre) })
-    .from(table)
-    .where(kind === "joueur" && equipe ? eq(joueurs.equipe, equipe) : undefined);
+    .select({ value: max(joueurs.ordre) })
+    .from(joueurs)
+    .where(and(eq(joueurs.equipe, equipe), eq(joueurs.saison, saison)));
   return (row?.value ?? 0) + 1;
 }
 
@@ -217,12 +244,38 @@ export async function reorder(kind: OrderedKind, ids: number[]) {
   });
 }
 
-export async function getJoueurs(equipe?: Equipe) {
+export async function getJoueurs(equipe: Equipe, saison: string) {
   return getDb()
     .select()
     .from(joueurs)
-    .where(equipe ? eq(joueurs.equipe, equipe) : undefined)
-    .orderBy(asc(joueurs.equipe), asc(joueurs.ordre), asc(joueurs.id));
+    .where(and(eq(joueurs.equipe, equipe), eq(joueurs.saison, saison)))
+    .orderBy(asc(joueurs.ordre), asc(joueurs.id));
+}
+
+// Saisons d'une équipe, de la plus récente à la plus ancienne ; la saison courante y figure toujours.
+export async function getSaisons(equipe: Equipe) {
+  const [rows, { saisonCourante }] = await Promise.all([
+    getDb().selectDistinct({ saison: joueurs.saison }).from(joueurs).where(eq(joueurs.equipe, equipe)),
+    getReglages(),
+  ]);
+  return trierSaisons([saisonCourante, ...rows.map((r) => r.saison)]);
+}
+
+// Reprend dans « vers » les joueurs de « depuis » qui n'y sont pas déjà (même nom). Renvoie le nombre ajouté.
+export async function copierEffectif(equipe: Equipe, depuis: string, vers: string) {
+  return getDb().transaction(async (tx) => {
+    const [source, cible] = await Promise.all([
+      tx.select().from(joueurs).where(and(eq(joueurs.equipe, equipe), eq(joueurs.saison, depuis))).orderBy(asc(joueurs.ordre), asc(joueurs.id)),
+      tx.select({ nom: joueurs.nom, ordre: joueurs.ordre }).from(joueurs).where(and(eq(joueurs.equipe, equipe), eq(joueurs.saison, vers))),
+    ]);
+    const presents = new Set(cible.map((j) => j.nom.trim().toLowerCase()));
+    let ordre = Math.max(0, ...cible.map((j) => j.ordre));
+    const nouveaux = source
+      .filter((j) => !presents.has(j.nom.trim().toLowerCase()))
+      .map((j) => ({ equipe, saison: vers, nom: j.nom, numero: j.numero, poste: j.poste, photoUrl: j.photoUrl, ordre: ++ordre }));
+    if (nouveaux.length) await tx.insert(joueurs).values(nouveaux);
+    return nouveaux.length;
+  });
 }
 
 export async function getJoueurById(id: number) {
@@ -233,6 +286,7 @@ export async function getJoueurById(id: number) {
 export type JoueurInput = {
   id?: number;
   equipe: Equipe;
+  saison: string;
   nom: string;
   numero?: number | null;
   poste?: string | null;
@@ -246,18 +300,22 @@ export async function saveJoueur(input: JoueurInput) {
     const [row] = await getDb().update(joueurs).set(values).where(eq(joueurs.id, id)).returning();
     return row;
   }
-  const ordre = values.ordre ?? (await nextOrdre("joueur", values.equipe));
+  const ordre = values.ordre ?? (await nextOrdreJoueur(values.equipe, values.saison));
   const [row] = await getDb().insert(joueurs).values({ ...values, ordre }).returning();
   return row;
 }
 
 export async function deleteJoueur(id: number) {
-  const [row] = await getDb().delete(joueurs).where(eq(joueurs.id, id)).returning({ equipe: joueurs.equipe });
+  const [row] = await getDb().delete(joueurs).where(eq(joueurs.id, id)).returning({ equipe: joueurs.equipe, saison: joueurs.saison });
   return row ?? null;
 }
 
-export async function getPartenaires() {
-  return getDb().select().from(partenaires).orderBy(asc(partenaires.ordre), asc(partenaires.id));
+export async function getPartenaires(type?: PartenaireType) {
+  return getDb()
+    .select()
+    .from(partenaires)
+    .where(type ? eq(partenaires.type, type) : undefined)
+    .orderBy(asc(partenaires.ordre), asc(partenaires.id));
 }
 
 export async function getPartenaireById(id: number) {
@@ -265,7 +323,14 @@ export async function getPartenaireById(id: number) {
   return row ?? null;
 }
 
-export type PartenaireInput = { id?: number; nom: string; lien?: string | null; logoUrl: string; ordre?: number };
+export type PartenaireInput = {
+  id?: number;
+  type?: PartenaireType;
+  nom: string;
+  lien?: string | null;
+  logoUrl: string;
+  ordre?: number;
+};
 
 export async function savePartenaire(input: PartenaireInput) {
   const { id, ...values } = input;
@@ -308,6 +373,91 @@ export async function deleteProduit(id: number) {
   await getDb().delete(produits).where(eq(produits.id, id));
 }
 
+// ─── Hall of Fame ────────────────────────────────────────────────────────────
+
+export async function getLegendes() {
+  return getDb().select().from(hallOfFame).orderBy(asc(hallOfFame.ordre), asc(hallOfFame.id));
+}
+
+export async function getLegendeById(id: number) {
+  const [row] = await getDb().select().from(hallOfFame).where(eq(hallOfFame.id, id)).limit(1);
+  return row ?? null;
+}
+
+export type LegendeInput = {
+  id?: number;
+  nom: string;
+  periode?: string | null;
+  titre?: string | null;
+  description?: string | null;
+  photoUrl?: string | null;
+  ordre?: number;
+};
+
+export async function saveLegende(input: LegendeInput) {
+  const { id, ...values } = input;
+  if (id) {
+    const [row] = await getDb().update(hallOfFame).set(values).where(eq(hallOfFame.id, id)).returning();
+    return row;
+  }
+  const ordre = values.ordre ?? (await nextOrdre("legende"));
+  const [row] = await getDb().insert(hallOfFame).values({ ...values, ordre }).returning();
+  return row;
+}
+
+export async function deleteLegende(id: number) {
+  await getDb().delete(hallOfFame).where(eq(hallOfFame.id, id));
+}
+
+// ─── Réseaux sociaux ─────────────────────────────────────────────────────────
+
+export async function getReseaux() {
+  return getDb().select().from(reseauxSociaux).orderBy(asc(reseauxSociaux.ordre), asc(reseauxSociaux.id));
+}
+
+export type ReseauInput = { id?: number; reseau: string; url: string };
+
+export async function saveReseau(input: ReseauInput) {
+  const { id, ...values } = input;
+  if (id) {
+    const [row] = await getDb().update(reseauxSociaux).set(values).where(eq(reseauxSociaux.id, id)).returning();
+    return row;
+  }
+  const ordre = await nextOrdre("reseau");
+  const [row] = await getDb().insert(reseauxSociaux).values({ ...values, ordre }).returning();
+  return row;
+}
+
+export async function deleteReseau(id: number) {
+  await getDb().delete(reseauxSociaux).where(eq(reseauxSociaux.id, id));
+}
+
+// ─── Réglages du site ────────────────────────────────────────────────────────
+
+export type ReglagesInput = Partial<Omit<Reglages, "id" | "createdAt" | "updatedAt">>;
+
+const REGLAGES_PAR_DEFAUT: Omit<Reglages, "createdAt" | "updatedAt"> = {
+  id: 1,
+  logoUrl: null,
+  heroMediaUrl: null,
+  heroMediaType: "video",
+  saisonCourante: "2025-2026",
+  abcCaresCategorieId: null,
+  abcCaresIntro: null,
+};
+
+export async function getReglages() {
+  const [row] = await getDb().select().from(reglages).where(eq(reglages.id, 1)).limit(1);
+  return row ?? REGLAGES_PAR_DEFAUT;
+}
+
+export async function saveReglages(input: ReglagesInput) {
+  await getDb()
+    .insert(reglages)
+    .values({ ...input, id: 1 })
+    .onConflictDoUpdate({ target: reglages.id, set: { ...input, updatedAt: new Date() } });
+}
+
 // ─── Tableau de bord ─────────────────────────────────────────────────────────
 
 export async function getCounts() {
@@ -315,8 +465,9 @@ export async function getCounts() {
   const count = sql<number>`count(*)::int`;
   const [[a], [m], [j], [p], [pr]] = await Promise.all([
     db.select({ n: count }).from(actualites),
-    db.select({ n: count }).from(matchs).where(sql`${matchs.date} >= now()`),
-    db.select({ n: count }).from(joueurs),
+    db.select({ n: count }).from(matchs).where(or(isNull(matchs.date), sql`${matchs.date} >= now()`)),
+    // Effectif de la saison en cours uniquement (les saisons passées sont de l'historique).
+    db.select({ n: count }).from(joueurs).where(sql`${joueurs.saison} = (select coalesce((select ${reglages.saisonCourante} from ${reglages} where ${reglages.id} = 1), '2025-2026'))`),
     db.select({ n: count }).from(partenaires),
     db.select({ n: count }).from(produits),
   ]);

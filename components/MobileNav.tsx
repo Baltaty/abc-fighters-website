@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { EQUIPES } from "@/lib/equipes";
 
 const mobileButtons = [
   { label: "Boutique", href: "https://flexxnow.com/collections/abc-fighters", cls: "shop" },
@@ -8,12 +8,12 @@ const mobileButtons = [
 
 const mobileMenuItems = [
   { label: "Le Club", href: "/histoire" },
-  { label: "Équipe Première Féminine", href: "/effectif-feminin" },
-  { label: "Équipe Première Masculine", href: "/effectif-masculin" },
+  ...EQUIPES.map((e) => ({ label: e.titre, href: e.path })),
+  { label: "ABC Cares", href: "/abc-cares" },
   { label: "Partenaires", href: "/partenaires" },
 ];
 
-export default function MobileNav({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export default function MobileNav({ isOpen, onClose, logoUrl }: { isOpen: boolean; onClose: () => void; logoUrl: string }) {
   return (
     <>
       <div id="mobile-nav" className="sidenav" style={{ transform: isOpen ? "translateX(0)" : "translateX(-105%)", transition: "transform 0.3s ease" }}>
@@ -24,14 +24,8 @@ export default function MobileNav({ isOpen, onClose }: { isOpen: boolean; onClos
             </button>
           </div>
           <a href="/" className="site-logo">
-            <Image
-              src="/abc.svg"
-              alt="Abidjan Basketball Club"
-              width={480}
-              height={432}
-              className="logo responsive-img"
-              loading="eager"
-            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logoUrl} alt="Abidjan Basketball Club" width={480} height={432} className="logo responsive-img" />
           </a>
           <div className="nav"></div>
         </div>

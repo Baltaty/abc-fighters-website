@@ -3,15 +3,16 @@ import { requireAdmin } from "@/lib/auth/session";
 import { logoutAction } from "../actions";
 import { NavLink } from "@/components/admin/NavLink";
 import { Icon } from "@/components/admin/Icon";
+import { getReglages } from "@/lib/content/repository";
 
 export default async function EspaceLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireAdmin();
+  const [user, { logoUrl }] = await Promise.all([requireAdmin(), getReglages()]);
   return (
     <div className="admin-shell">
       <header className="admin-header">
         <Link href="/admin" className="admin-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/abc.svg" alt="" width={40} height={40} />
+          <img src={logoUrl ?? "/abc.svg"} alt="" width={40} height={40} />
           <span>ABC <em>Admin</em></span>
         </Link>
         <div className="header-actions">
@@ -37,15 +38,18 @@ export default async function EspaceLayout({ children }: { children: React.React
         <div className="admin-nav-group">
           <div className="admin-nav-title">Club</div>
           <NavLink href="/admin/joueurs" icon="jersey">Effectifs</NavLink>
+          <NavLink href="/admin/hall-of-fame" icon="spark">Hall of Fame</NavLink>
           <NavLink href="/admin/partenaires" icon="heart">Partenaires</NavLink>
           <NavLink href="/admin/produits" icon="shirt">Boutique</NavLink>
         </div>
         <div className="admin-nav-group">
           <div className="admin-nav-title">Site</div>
+          <NavLink href="/admin/reglages" icon="settings">Réglages du site</NavLink>
+          <NavLink href="/admin/reseaux" icon="instagram">Réseaux sociaux</NavLink>
           <NavLink href="/admin/pages-legales/mentions-legales" icon="lock">Mentions légales</NavLink>
           <NavLink href="/admin/pages-legales/confidentialite" icon="lock">Confidentialité</NavLink>
           <NavLink href="/admin/utilisateurs" icon="user">Administrateurs</NavLink>
-          <NavLink href="/admin/compte" icon="settings">Mon mot de passe</NavLink>
+          <NavLink href="/admin/compte" icon="lock">Mon mot de passe</NavLink>
         </div>
       </nav>
 

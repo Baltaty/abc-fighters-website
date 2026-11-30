@@ -181,10 +181,12 @@ async function main() {
   console.log("Joueurs, partenaires, boutique…");
   for (const equipe of ["masculine", "feminine"] as const) {
     for (const [numero, nom, photoUrl] of JOUEURS[equipe]) {
-      await repo.saveJoueur({ equipe, nom, numero, poste: null, photoUrl });
+      await repo.saveJoueur({ equipe, saison: "2025-2026", nom, numero, poste: null, photoUrl });
     }
   }
-  for (const [nom, lien, logoUrl] of PARTENAIRES) await repo.savePartenaire({ nom, lien, logoUrl });
+  for (const [nom, lien, logoUrl] of PARTENAIRES) {
+    await repo.savePartenaire({ nom, lien, logoUrl, type: nom === "Flexx" ? "equipementier" : "partenaire" });
+  }
   for (const [titre, imageUrl] of PRODUITS) {
     await repo.saveProduit({ titre, imageUrl, lien: "https://flexxnow.com/collections/abc-fighters", tags: ["Tenues officielles"] });
   }

@@ -8,12 +8,20 @@ import NewsletterForm from "@/components/NewsletterForm";
 import Footer from "@/components/Footer";
 import HomeClient from "@/components/HomeClient";
 import BouncingBasketball from "@/components/BouncingBasketball";
-import { getActualites, getMatchs, getProduits } from "@/lib/content/repository";
+import { getActualites, getMatchs, getProduits, getReglages } from "@/lib/content/repository";
+import { DEFAULT_HERO, DEFAULT_LOGO } from "@/lib/site";
 
 export const revalidate = false;
 
 export default async function Home() {
-  const [matches, articles, produits] = await Promise.all([getMatchs(), getActualites({ limit: 3 }), getProduits()]);
+  const [matches, articles, produits, reglages] = await Promise.all([
+    getMatchs(),
+    getActualites({ limit: 3 }),
+    getProduits(),
+    getReglages(),
+  ]);
+  const clubLogo = reglages.logoUrl ?? DEFAULT_LOGO;
+  const hero = reglages.heroMediaUrl ? { url: reglages.heroMediaUrl, type: reglages.heroMediaType } : DEFAULT_HERO;
 
   return (
     <>
@@ -21,9 +29,9 @@ export default async function Home() {
       <HomeClient />
 
       <main className="page">
-        <HeroSection />
+        <HeroSection media={hero} />
 
-        <NextGameCounter matches={matches} />
+        <NextGameCounter matches={matches} clubLogo={clubLogo} />
 
         <div style={{ height: 100 }} aria-hidden="true" className="wp-block-spacer"></div>
 
@@ -39,7 +47,7 @@ export default async function Home() {
 
         <div style={{ height: 100 }} aria-hidden="true" className="wp-block-spacer"></div>
 
-        <MatchesSlider matches={matches} />
+        <MatchesSlider matches={matches} clubLogo={clubLogo} />
 
         <NewsSection articles={articles} />
 

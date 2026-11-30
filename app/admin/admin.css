@@ -131,7 +131,7 @@ h1 strong, .outline { font-weight: normal; color: transparent; -webkit-text-stro
 .image-preview-wide { aspect-ratio: 16 / 9; }
 .image-preview-square { aspect-ratio: 1; max-width: 180px; }
 .image-preview-portrait { aspect-ratio: 4 / 5; max-width: 240px; }
-.image-preview img { width: 100%; height: 100%; object-fit: contain; }
+.image-preview img, .image-preview video { width: 100%; height: 100%; object-fit: contain; }
 .image-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #8d8d8d; font-family: var(--display); font-size: 16px; }
 .image-empty .icon { font-size: 26px; }
 .image-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -232,3 +232,18 @@ table.data .actions > * { display: inline-flex; vertical-align: middle; margin-l
   .form-layout, .form-grid { grid-template-columns: 1fr; }
   .form-grid .span-2 { grid-column: auto; }
 }
+
+/* ─── Saisons (effectifs) ─── */
+.season-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 24px; }
+.season-switch-label { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 16px; color: var(--muted); margin-right: 4px; }
+.season-switch a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 20px; text-decoration: none; font-family: var(--display); font-size: 16px; color: var(--ink-2); }
+.season-switch a:hover { border-color: var(--ink); color: var(--ink); }
+.season-switch a[aria-current="page"] { background: var(--black); border-color: var(--black); color: var(--white); }
+.season-switch .badge { min-height: 20px; padding: 0 8px; font-size: 12px; }
+.season-switch a[aria-current="page"] .badge-live { border-color: #555; }
+.empty form .field-hint { margin-top: 12px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.panel-head h2 { margin-bottom: 0; }
+.panel .table-wrap { border: 0; }
+.social-name { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 18px; }
+.social-name .icon { font-size: 20px; color: var(--red); width: 22px; text-align: center; }

@@ -1,9 +1,11 @@
-import { getPartenaires } from "@/lib/content/repository";
+import { getPartenaires, getReglages, getReseaux } from "@/lib/content/repository";
+import { EQUIPES } from "@/lib/equipes";
+import { reseauInfo } from "@/lib/reseaux";
+import { DEFAULT_LOGO } from "@/lib/site";
 
 const col1Links = [
   { label: "Accueil", href: "/" },
-  { label: "Équipe Masculine", href: "/effectif-masculin" },
-  { label: "Équipe Féminine", href: "/effectif-feminin" },
+  ...EQUIPES.map((e) => ({ label: e.label, href: e.path })),
   { label: "Histoire du club", href: "/histoire" },
   { label: "Nos partenaires", href: "/partenaires" },
 ];
@@ -11,6 +13,7 @@ const col1Links = [
 const col2Links = [
   { label: "Boutique", href: "https://flexxnow.com/collections/abc-fighters" },
   { label: "Actualités", href: "/actualites" },
+  { label: "ABC Cares", href: "/abc-cares" },
 ];
 
 const col3Links = [
@@ -19,17 +22,31 @@ const col3Links = [
   { label: "Mentions légales", href: "/mentions-legales" },
 ];
 
-const socialLinks = [
-  { cls: "facebook", icon: "icon-facebook", href: "https://www.facebook.com/AbidjanFighters/", label: "Facebook" },
-  { cls: "instagram", icon: "icon-instagram", href: "https://www.instagram.com/abc_fighters/", label: "Instagram" },
-  { cls: "linkedin", icon: "icon-linkedin", href: "https://www.linkedin.com/company/abcfighters/", label: "Linkedin" },
-  { cls: "tiktok", icon: "icon-tiktok", href: "https://www.tiktok.com/@abc_fighters", label: "TikTok" },
-];
-
 export default async function Footer() {
-  const partners = (await getPartenaires()).map((p) => ({ name: p.nom, href: p.lien ?? "#", img: p.logoUrl }));
+  const [partenaires, equipementiers, reseaux, { logoUrl }] = await Promise.all([
+    getPartenaires("partenaire"),
+    getPartenaires("equipementier"),
+    getReseaux(),
+    getReglages(),
+  ]);
+  const partners = partenaires.map((p) => ({ name: p.nom, href: p.lien ?? "#", img: p.logoUrl }));
+  const socialLinks = reseaux.flatMap((r) => {
+    const info = reseauInfo(r.reseau);
+    return info ? [{ id: r.id, cls: r.reseau, icon: `icon-${info.icon}`, href: r.url, label: info.label }] : [];
+  });
   return (
     <footer className="page-footer">
+      {equipementiers.length > 0 && (
+        <div className="kit-supplier">
+          <span className="kit-supplier__label">Équipementier officiel</span>
+          {equipementiers.map((e) => (
+            <a key={e.id} href={e.lien ?? "#"} target="_blank" rel="noopener" title={e.nom}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={e.logoUrl} alt={e.nom} height={60} />
+            </a>
+          ))}
+        </div>
+      )}
       <div className="partners-ticker-wrap">
         <div aria-hidden="true" className="pattern-strip-bar" />
         <div className="partners-ticker">
@@ -51,7 +68,7 @@ export default async function Footer() {
               <a href="/" className="site-logo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/abc.svg"
+                  src={logoUrl ?? DEFAULT_LOGO}
                   alt="Abidjan Basketball Club"
                   width={480}
                   height={432}
@@ -97,20 +114,22 @@ export default async function Footer() {
             </div>
           </div>
 
-          <div className="footer-column footer-col-5">
-            <div className="footer-widget">
-              <div className="footer-widget-title">Suivez-nous</div>
-              <ul id="social-menu" className="social-menu">
-                {socialLinks.map((s) => (
-                  <li key={s.cls} className={s.cls}>
-                    <a href={s.href} title={s.label} target="_blank" rel="nofollow">
-                      <span className={`icon ${s.icon}`}></span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+          {socialLinks.length > 0 && (
+            <div className="footer-column footer-col-5">
+              <div className="footer-widget">
+                <div className="footer-widget-title">Suivez-nous</div>
+                <ul id="social-menu" className="social-menu">
+                  {socialLinks.map((s) => (
+                    <li key={s.id} className={s.cls}>
+                      <a href={s.href} title={s.label} aria-label={s.label} target="_blank" rel="nofollow noopener">
+                        <span className={`icon ${s.icon}`}></span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         <p className="delacreme center-align">

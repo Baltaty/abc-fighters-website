@@ -5,7 +5,7 @@ import { useUpcomingMatches } from "./useUpcomingMatches";
 type Match = {
   id: number | string;
   competition: string;
-  date: string;
+  date: string | null;
   domicile: string;
   exterieur: string;
   logoDomicileUrl?: string;
@@ -17,9 +17,10 @@ function pad(n: number) {
   return String(n).padStart(2, "0");
 }
 
-export default function NextGameCounter({ matches }: { matches: Match[] }) {
-  const nextMatch = useUpcomingMatches(matches)[0] ?? null;
-  const timestamp = nextMatch ? new Date(nextMatch.date).getTime() : null;
+export default function NextGameCounter({ matches, clubLogo }: { matches: Match[]; clubLogo: string }) {
+  // Le compte à rebours ne porte que sur un match dont la date est fixée.
+  const nextMatch = useUpcomingMatches(matches).find((m) => m.date !== null) ?? null;
+  const timestamp = nextMatch?.date ? new Date(nextMatch.date).getTime() : null;
 
   const [timeLeft, setTimeLeft] = useState({ j: 0, h: 0, m: 0, s: 0 });
 
@@ -54,13 +55,13 @@ export default function NextGameCounter({ matches }: { matches: Match[] }) {
         <div className="logos">
           <span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={nextMatch?.logoDomicileUrl || "/abc.svg"} alt={nextMatch?.domicile ?? "ABC"} width={200} height={200} className="attachment-logo size-logo" />
+            <img src={nextMatch?.logoDomicileUrl || clubLogo} alt={nextMatch?.domicile ?? "ABC"} width={200} height={200} className="attachment-logo size-logo" />
           </span>
           {nextMatch && <span style={{ margin: "0 10px" }}>vs</span>}
           {nextMatch && (
             <span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={nextMatch?.logoExterieurUrl || "/abc.svg"}  alt={nextMatch.exterieur} width={200} height={200} className="attachment-logo size-logo" />
+              <img src={nextMatch?.logoExterieurUrl || clubLogo}  alt={nextMatch.exterieur} width={200} height={200} className="attachment-logo size-logo" />
             </span>
           )}
         </div>

@@ -17,12 +17,12 @@ export default async function EditJoueur({ params }: { params: Promise<{ id: str
   if (!joueur) notFound();
   return (
     <>
-      <div className="breadcrumb"><Link href={`/admin/joueurs?equipe=${joueur.equipe}`}>Effectifs</Link> /</div>
+      <div className="breadcrumb"><Link href={`/admin/joueurs?equipe=${joueur.equipe}&saison=${joueur.saison}`}>Effectifs</Link> /</div>
       <div className="page-head">
         <h1>{joueur.nom}</h1>
         <DeleteButton action={deleteJoueurAction} id={joueur.id} confirmMessage={`Retirer ${joueur.nom} de l'effectif ?`} />
       </div>
-      <JoueurForm joueur={joueur} equipe={joueur.equipe} blobEnabled={isBlobConfigured()} />
+      <JoueurForm joueur={joueur} equipe={joueur.equipe} saison={joueur.saison} blobEnabled={isBlobConfigured()} />
     </>
   );
 }

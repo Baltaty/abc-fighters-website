@@ -10,7 +10,7 @@ export function setupTestDb() {
   });
   beforeEach(async () => {
     await getDb().execute(
-      sql`TRUNCATE actualites, categories, matchs, pages_legales, joueurs, partenaires, produits, admin_users, login_failures RESTART IDENTITY CASCADE`,
+      sql`TRUNCATE actualites, categories, matchs, pages_legales, joueurs, partenaires, produits, admin_users, login_failures, hall_of_fame, reseaux_sociaux, reglages RESTART IDENTITY CASCADE`,
     );
   });
   afterAll(async () => {

@@ -1,9 +1,10 @@
 import { upload } from "@vercel/blob/client";
 
-// Envoie une image : directement vers Vercel Blob en production, dans public/uploads en local.
+// Envoie une image ou une vidéo : directement vers Vercel Blob en production, dans public/uploads en local.
 export async function uploadImage(file: File, blobEnabled: boolean): Promise<string> {
   if (blobEnabled) {
-    const blob = await upload(`images/${file.name}`, file, {
+    const folder = file.type.startsWith("video/") ? "videos" : "images";
+    const blob = await upload(`${folder}/${file.name}`, file, {
       access: "public",
       handleUploadUrl: "/api/admin/upload",
       multipart: file.size > 5 * 1024 * 1024,

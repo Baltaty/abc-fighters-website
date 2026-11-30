@@ -15,8 +15,12 @@ import {
   parseJoueur,
   parsePartenaire,
   parseProduit,
+  parseLegende,
+  parseReseau,
+  parseReglages,
   type FieldErrors,
 } from "@/lib/admin/parse";
+import { isSaison } from "@/lib/saison";
 import { sanitizeRichText } from "@/lib/html";
 import type { Equipe, PageLegaleType } from "@/lib/db/schema";
 
@@ -166,7 +170,23 @@ export async function saveJoueurAction(_: FormState, fd: FormData): Promise<Form
   }
   refreshSite("joueur", parsed.data.equipe);
   if (previous && previous !== parsed.data.equipe) refreshSite("joueur", previous);
-  redirect(`/admin/joueurs?equipe=${parsed.data.equipe}`);
+  redirect(effectifAdminUrl(parsed.data.equipe, parsed.data.saison));
+}
+
+function effectifAdminUrl(equipe: string, saison?: string) {
+  return `/admin/joueurs?equipe=${equipe}${saison ? `&saison=${saison}` : ""}`;
+}
+
+// Reprend dans une saison les joueurs d'une autre saison (même équipe).
+export async function copierEffectifAction(fd: FormData) {
+  await requireAdmin();
+  const equipe = String(fd.get("equipe")) as Equipe;
+  const depuis = String(fd.get("depuis"));
+  const vers = String(fd.get("vers"));
+  if (!["masculine", "feminine", "espoir"].includes(equipe) || !isSaison(depuis) || !isSaison(vers) || depuis === vers) return;
+  await repo.copierEffectif(equipe, depuis, vers);
+  refreshSite("joueur", equipe);
+  redirect(effectifAdminUrl(equipe, vers));
 }
 
 export async function deleteJoueurAction(fd: FormData) {
@@ -174,7 +194,7 @@ export async function deleteJoueurAction(fd: FormData) {
   const id = idOf(fd);
   const deleted = id ? await repo.deleteJoueur(id) : null;
   refreshSite("joueur", deleted?.equipe);
-  redirect(`/admin/joueurs?equipe=${deleted?.equipe ?? "masculine"}`);
+  redirect(effectifAdminUrl(deleted?.equipe ?? "masculine", deleted?.saison));
 }
 
 export async function savePartenaireAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -225,16 +245,21 @@ export async function moveAction(fd: FormData) {
   const kind = String(fd.get("kind")) as repo.OrderedKind;
   const id = idOf(fd);
   const dir = fd.get("dir") === "up" ? -1 : 1;
-  if (!id || !["joueur", "partenaire", "produit"].includes(kind)) return;
+  if (!id || !(kind in MOVABLE)) return;
 
   let ids: number[];
   let equipe: Equipe | undefined;
   if (kind === "joueur") {
-    equipe = (await repo.getJoueurById(id))?.equipe;
-    if (!equipe) return;
-    ids = (await repo.getJoueurs(equipe)).map((j) => j.id);
+    const joueur = await repo.getJoueurById(id);
+    if (!joueur) return;
+    equipe = joueur.equipe;
+    ids = (await repo.getJoueurs(joueur.equipe, joueur.saison)).map((j) => j.id);
+  } else if (kind === "partenaire") {
+    // L'ordre est propre à chaque type : on déplace parmi les éléments du même type.
+    const type = (await repo.getPartenaireById(id))?.type;
+    ids = (await repo.getPartenaires(type)).map((x) => x.id);
   } else {
-    ids = (kind === "partenaire" ? await repo.getPartenaires() : await repo.getProduits()).map((x) => x.id);
+    ids = (await MOVABLE[kind]()).map((x) => x.id);
   }
   const i = ids.indexOf(id);
   const j = i + dir;
@@ -242,7 +267,87 @@ export async function moveAction(fd: FormData) {
   [ids[i], ids[j]] = [ids[j], ids[i]];
   await repo.reorder(kind, ids);
   refreshSite(kind, equipe);
-  revalidatePath(`/admin/${kind}s`);
+  revalidatePath(ADMIN_LIST[kind]);
+}
+
+const MOVABLE: Record<repo.OrderedKind, () => Promise<{ id: number }[]>> = {
+  joueur: async () => [],
+  partenaire: () => repo.getPartenaires(),
+  produit: () => repo.getProduits(),
+  legende: () => repo.getLegendes(),
+  reseau: () => repo.getReseaux(),
+};
+
+const ADMIN_LIST: Record<repo.OrderedKind, string> = {
+  joueur: "/admin/joueurs",
+  partenaire: "/admin/partenaires",
+  produit: "/admin/produits",
+  legende: "/admin/hall-of-fame",
+  reseau: "/admin/reseaux",
+};
+
+// ─── Hall of Fame ────────────────────────────────────────────────────────────
+
+export async function saveLegendeAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = parseLegende(fd);
+  if (!parsed.ok) return { errors: parsed.errors };
+  try {
+    await repo.saveLegende({ id: idOf(fd), ...parsed.data });
+  } catch (e) {
+    return failure(e);
+  }
+  refreshSite("legende");
+  redirect("/admin/hall-of-fame");
+}
+
+export async function deleteLegendeAction(fd: FormData) {
+  await requireAdmin();
+  const id = idOf(fd);
+  if (id) await repo.deleteLegende(id);
+  refreshSite("legende");
+  redirect("/admin/hall-of-fame");
+}
+
+// ─── Réseaux sociaux ─────────────────────────────────────────────────────────
+
+export async function saveReseauAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = parseReseau(fd);
+  if (!parsed.ok) return { errors: parsed.errors };
+  const id = idOf(fd);
+  try {
+    await repo.saveReseau({ id, ...parsed.data });
+  } catch (e) {
+    return failure(e);
+  }
+  refreshSite("reseau");
+  revalidatePath("/admin/reseaux");
+  return { success: id ? "Lien mis à jour." : "Réseau ajouté." };
+}
+
+export async function deleteReseauAction(fd: FormData) {
+  await requireAdmin();
+  const id = idOf(fd);
+  if (id) await repo.deleteReseau(id);
+  refreshSite("reseau");
+  revalidatePath("/admin/reseaux");
+}
+
+// ─── Réglages du site ────────────────────────────────────────────────────────
+
+export async function saveReglagesAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = parseReglages(fd);
+  if (!parsed.ok) return { errors: parsed.errors };
+  try {
+    await repo.saveReglages(parsed.data);
+  } catch (e) {
+    return failure(e);
+  }
+  refreshSite("reglages");
+  revalidatePath("/admin", "layout");
+  return { success: "Réglages enregistrés et publiés." };
 }
 
 // ─── Administrateurs ─────────────────────────────────────────────────────────

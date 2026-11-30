@@ -10,12 +10,12 @@ export const metadata = { title: "Tableau de bord" };
 export default async function Dashboard() {
   const user = await requireAdmin();
   const [counts, matchs, actus] = await Promise.all([getCounts(), getMatchs(), getActualites({ limit: 5, includeDrafts: true })]);
-  const next = matchs.find((m) => new Date(m.date) >= new Date());
+  const next = matchs.find((m) => m.date && new Date(m.date) >= new Date());
 
   const stats: { label: string; value: number; href: string; icon: IconName }[] = [
     { label: "Actualités", value: counts.actualites, href: "/admin/actualites", icon: "datasheet" },
     { label: "Matchs à venir", value: counts.matchsAVenir, href: "/admin/matchs", icon: "whistle" },
-    { label: "Joueurs", value: counts.joueurs, href: "/admin/joueurs", icon: "jersey" },
+    { label: "Joueurs (saison)", value: counts.joueurs, href: "/admin/joueurs", icon: "jersey" },
     { label: "Partenaires", value: counts.partenaires, href: "/admin/partenaires", icon: "heart" },
     { label: "Produits", value: counts.produits, href: "/admin/produits", icon: "shirt" },
   ];
@@ -68,7 +68,7 @@ export default async function Dashboard() {
               </div>
             </div>
             <div className="next-match-meta">
-              <span><Icon name="date" />{next.competition} · {formatDateTime(new Date(next.date))}</span>
+              <span><Icon name="date" />{next.competition} · {next.date ? formatDateTime(new Date(next.date)) : "Date à confirmer"}</span>
               {next.lieu && <span><Icon name="location" />{next.lieu}</span>}
               <Link href={`/admin/matchs/${next.id}`} className="btn btn-small btn-outline">Modifier</Link>
             </div>

@@ -1,5 +1,9 @@
 import { sanitizeRichText } from "@/lib/html";
-import type { ActualiteInput, MatchInput, JoueurInput, PartenaireInput, ProduitInput } from "@/lib/content/repository";
+import type {
+  ActualiteInput, MatchInput, JoueurInput, PartenaireInput, ProduitInput, LegendeInput, ReseauInput, ReglagesInput,
+} from "@/lib/content/repository";
+import { isSaison } from "@/lib/saison";
+import { reseauInfo } from "@/lib/reseaux";
 
 export type FieldErrors = Record<string, string>;
 export type Parsed<T> = { ok: true; data: T } | { ok: false; errors: FieldErrors };
@@ -37,16 +41,34 @@ class Reader {
     return this.raw(key) || null;
   }
 
+  oneOf<T extends string>(key: string, values: readonly T[], fallback: T, message: string): T {
+    const v = this.raw(key);
+    if (!v) return fallback;
+    if (!values.includes(v as T)) this.errors[key] = message;
+    return v as T;
+  }
+
+  saison(key: string): string {
+    const v = this.raw(key);
+    if (!isSaison(v)) this.errors[key] = "Saison au format 2025-2026.";
+    return v;
+  }
+
   checkbox(key: string) {
     return this.fd.get(key) === "on";
   }
 
   date(key: string, requiredMessage: string): Date {
-    const v = this.raw(key);
-    if (!v) {
+    if (!this.raw(key)) {
       this.errors[key] = requiredMessage;
       return new Date(NaN);
     }
+    return this.optionalDate(key) as Date;
+  }
+
+  optionalDate(key: string): Date | null {
+    const v = this.raw(key);
+    if (!v) return null;
     // Champ datetime-local (« 2026-04-25T17:00 ») sans fuseau : interprété en UTC.
     const hasZone = /([zZ]|[+-]\d\d:\d\d)$/.test(v);
     const d = new Date(hasZone ? v : `${v}Z`);
@@ -54,11 +76,11 @@ class Reader {
     return d;
   }
 
-  int(key: string, message = "Nombre entier attendu."): number | null {
+  int(key: string, message = "Nombre entier attendu.", opts: { min?: number } = {}): number | null {
     const v = this.raw(key);
     if (!v) return null;
     const n = Number(v);
-    if (!/^-?\d+$/.test(v) || Math.abs(n) > INT_MAX) {
+    if (!/^-?\d+$/.test(v) || Math.abs(n) > INT_MAX || (opts.min !== undefined && n < opts.min)) {
       this.errors[key] = message;
       return null;
     }
@@ -111,7 +133,9 @@ export function parseMatch(fd: FormData): Parsed<Omit<MatchInput, "id">> {
   const r = new Reader(fd);
   const data = {
     competition: r.required("competition", "La compétition est obligatoire."),
-    date: r.date("date", "La date est obligatoire."),
+    // Facultative : un match du calendrier peut attendre sa date.
+    date: r.optionalDate("date"),
+    journee: r.int("journee", "Numéro de journée invalide.", { min: 1 }),
     domicile: r.required("domicile", "L'équipe à domicile est obligatoire."),
     exterieur: r.required("exterieur", "L'équipe à l'extérieur est obligatoire."),
     logoDomicileUrl: r.url("logoDomicileUrl"),
@@ -130,7 +154,7 @@ export function parseMatch(fd: FormData): Parsed<Omit<MatchInput, "id">> {
   return r.result(data);
 }
 
-const EQUIPES = ["masculine", "feminine"] as const;
+const EQUIPES = ["masculine", "feminine", "espoir"] as const;
 
 export function parseJoueur(fd: FormData): Parsed<Omit<JoueurInput, "id" | "ordre">> {
   const r = new Reader(fd);
@@ -138,6 +162,7 @@ export function parseJoueur(fd: FormData): Parsed<Omit<JoueurInput, "id" | "ordr
   if (equipe && !EQUIPES.includes(equipe)) r.errors.equipe = "Équipe inconnue.";
   return r.result({
     equipe,
+    saison: r.saison("saison"),
     nom: r.required("nom", "Le nom est obligatoire."),
     numero: r.int("numero", "Le numéro doit être un nombre."),
     poste: r.optional("poste"),
@@ -148,6 +173,7 @@ export function parseJoueur(fd: FormData): Parsed<Omit<JoueurInput, "id" | "ordr
 export function parsePartenaire(fd: FormData): Parsed<Omit<PartenaireInput, "id" | "ordre">> {
   const r = new Reader(fd);
   return r.result({
+    type: r.oneOf("type", ["partenaire", "equipementier"] as const, "partenaire", "Type inconnu."),
     nom: r.required("nom", "Le nom est obligatoire."),
     lien: r.url("lien"),
     logoUrl: r.url("logoUrl", { required: "Le logo est obligatoire." }) ?? "",
@@ -161,5 +187,37 @@ export function parseProduit(fd: FormData): Parsed<Omit<ProduitInput, "id" | "or
     lien: r.url("lien", { required: "Le lien vers la boutique est obligatoire." }) ?? "",
     imageUrl: r.url("imageUrl", { required: "L'image est obligatoire." }) ?? "",
     tags: (r.optional("tags") ?? "").split(",").map((t) => t.trim()).filter(Boolean),
+  });
+}
+
+export function parseLegende(fd: FormData): Parsed<Omit<LegendeInput, "id" | "ordre">> {
+  const r = new Reader(fd);
+  return r.result({
+    nom: r.required("nom", "Le nom est obligatoire."),
+    periode: r.optional("periode"),
+    titre: r.optional("titre"),
+    description: r.optional("description"),
+    photoUrl: r.url("photoUrl"),
+  });
+}
+
+export function parseReseau(fd: FormData): Parsed<Omit<ReseauInput, "id">> {
+  const r = new Reader(fd);
+  const reseau = r.required("reseau", "Choisissez un réseau.");
+  if (reseau && !reseauInfo(reseau)) r.errors.reseau = "Réseau inconnu.";
+  const url = r.url("url", { required: "Le lien est obligatoire." }) ?? "";
+  if (url && !/^https?:\/\//.test(url)) r.errors.url = "Le lien doit commencer par https://";
+  return r.result({ reseau, url });
+}
+
+export function parseReglages(fd: FormData): Parsed<ReglagesInput> {
+  const r = new Reader(fd);
+  return r.result({
+    logoUrl: r.url("logoUrl"),
+    heroMediaUrl: r.url("heroMediaUrl"),
+    heroMediaType: r.oneOf("heroMediaType", ["video", "image"] as const, "video", "Type de média inconnu."),
+    saisonCourante: r.saison("saisonCourante"),
+    abcCaresCategorieId: r.int("abcCaresCategorieId"),
+    abcCaresIntro: r.optional("abcCaresIntro"),
   });
 }

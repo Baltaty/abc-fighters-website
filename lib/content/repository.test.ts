@@ -68,6 +68,16 @@ describe("actualités", () => {
 });
 
 describe("matchs", () => {
+  it("place les matchs sans date après les autres, par journée", async () => {
+    await repo.saveMatch({ competition: "Ligue", date: null, journee: 12, domicile: "ABC", exterieur: "J12" });
+    await repo.saveMatch({ competition: "Ligue", date: null, journee: 3, domicile: "ABC", exterieur: "J3" });
+    await repo.saveMatch({ competition: "Ligue", date: d("2026-05-01"), journee: 1, domicile: "ABC", exterieur: "J1" });
+    const list = await repo.getMatchs();
+    expect(list.map((m) => m.exterieur)).toEqual(["J1", "J3", "J12"]);
+    expect(list[1]).toMatchObject({ date: null, journee: 3 });
+    expect((await repo.getCounts()).matchsAVenir).toBe(2);
+  });
+
   it("trie par date croissante et regroupe la diffusion", async () => {
     await repo.saveMatch({ competition: "Ligue", date: d("2026-05-02"), domicile: "ABC", exterieur: "B" });
     await repo.saveMatch({
@@ -91,18 +101,66 @@ describe("pages légales", () => {
 });
 
 describe("effectifs, partenaires, produits", () => {
-  it("filtre les joueurs par équipe et respecte l'ordre", async () => {
-    await repo.saveJoueur({ equipe: "masculine", nom: "B", numero: 2, ordre: 2 });
-    await repo.saveJoueur({ equipe: "masculine", nom: "A", numero: 1, ordre: 1 });
-    await repo.saveJoueur({ equipe: "feminine", nom: "F", numero: 9, ordre: 1 });
-    expect((await repo.getJoueurs("masculine")).map((j) => j.nom)).toEqual(["A", "B"]);
-    expect((await repo.getJoueurs("feminine")).map((j) => j.nom)).toEqual(["F"]);
+  const S = "2025-2026";
+
+  it("filtre les joueurs par équipe et par saison, et respecte l'ordre", async () => {
+    await repo.saveJoueur({ equipe: "masculine", saison: S, nom: "B", numero: 2, ordre: 2 });
+    await repo.saveJoueur({ equipe: "masculine", saison: S, nom: "A", numero: 1, ordre: 1 });
+    await repo.saveJoueur({ equipe: "masculine", saison: "2024-2025", nom: "Ancien", ordre: 1 });
+    await repo.saveJoueur({ equipe: "feminine", saison: S, nom: "F", numero: 9, ordre: 1 });
+    await repo.saveJoueur({ equipe: "espoir", saison: S, nom: "E", ordre: 1 });
+    expect((await repo.getJoueurs("masculine", S)).map((j) => j.nom)).toEqual(["A", "B"]);
+    expect((await repo.getJoueurs("masculine", "2024-2025")).map((j) => j.nom)).toEqual(["Ancien"]);
+    expect((await repo.getJoueurs("feminine", S)).map((j) => j.nom)).toEqual(["F"]);
+    expect((await repo.getJoueurs("espoir", S)).map((j) => j.nom)).toEqual(["E"]);
+  });
+
+  it("numérote un nouveau joueur à la suite de son équipe et de sa saison", async () => {
+    await repo.saveJoueur({ equipe: "masculine", saison: "2024-2025", nom: "Ancien", ordre: 7 });
+    const j = await repo.saveJoueur({ equipe: "masculine", saison: S, nom: "Nouveau" });
+    expect(j.ordre).toBe(1);
+  });
+
+  it("liste les saisons d'une équipe, saison courante comprise", async () => {
+    await repo.saveJoueur({ equipe: "masculine", saison: "2023-2024", nom: "A" });
+    await repo.saveJoueur({ equipe: "masculine", saison: S, nom: "B" });
+    await repo.saveJoueur({ equipe: "feminine", saison: "2022-2023", nom: "C" });
+    expect(await repo.getSaisons("masculine")).toEqual([S, "2023-2024"]);
+    await repo.saveReglages({ saisonCourante: "2026-2027" });
+    expect(await repo.getSaisons("masculine")).toEqual(["2026-2027", S, "2023-2024"]);
+  });
+
+  it("reprend l'effectif d'une saison dans une autre sans créer de doublon", async () => {
+    await repo.saveJoueur({ equipe: "masculine", saison: S, nom: "A", numero: 4, poste: "Meneur", photoUrl: "/a.png", ordre: 1 });
+    await repo.saveJoueur({ equipe: "masculine", saison: S, nom: "B", ordre: 2 });
+    await repo.saveJoueur({ equipe: "feminine", saison: S, nom: "F", ordre: 1 });
+    await repo.saveJoueur({ equipe: "masculine", saison: "2026-2027", nom: "B", ordre: 1 });
+
+    expect(await repo.copierEffectif("masculine", S, "2026-2027")).toBe(1);
+    const next = await repo.getJoueurs("masculine", "2026-2027");
+    expect(next.map((j) => j.nom)).toEqual(["B", "A"]);
+    expect(next[1]).toMatchObject({ numero: 4, poste: "Meneur", photoUrl: "/a.png", ordre: 2 });
+    expect(await repo.getJoueurs("masculine", S)).toHaveLength(2);
+  });
+
+  it("ne compte au tableau de bord que l'effectif de la saison en cours", async () => {
+    await repo.saveJoueur({ equipe: "masculine", saison: "2024-2025", nom: "Ancien" });
+    await repo.saveJoueur({ equipe: "masculine", saison: S, nom: "Actuel" });
+    expect((await repo.getCounts()).joueurs).toBe(1);
   });
 
   it("place un nouvel élément sans ordre explicite en dernier", async () => {
     await repo.savePartenaire({ nom: "P1", logoUrl: "/a.png", ordre: 5 });
     await repo.savePartenaire({ nom: "P2", logoUrl: "/b.png" });
     expect((await repo.getPartenaires()).map((p) => p.nom)).toEqual(["P1", "P2"]);
+  });
+
+  it("sépare les équipementiers des partenaires", async () => {
+    await repo.savePartenaire({ nom: "Orange", logoUrl: "/o.png" });
+    await repo.savePartenaire({ nom: "Flexx", logoUrl: "/f.png", type: "equipementier" });
+    expect((await repo.getPartenaires("partenaire")).map((p) => p.nom)).toEqual(["Orange"]);
+    expect((await repo.getPartenaires("equipementier")).map((p) => p.nom)).toEqual(["Flexx"]);
+    expect(await repo.getPartenaires()).toHaveLength(2);
   });
 
   it("réordonne une liste", async () => {
@@ -117,5 +175,49 @@ describe("effectifs, partenaires, produits", () => {
     expect((await repo.getProduits())[0].tags).toEqual(["Maillots"]);
     await repo.deleteProduit(p.id);
     expect(await repo.getProduits()).toEqual([]);
+  });
+});
+
+describe("hall of fame et réseaux sociaux", () => {
+  it("gère les légendes du club dans l'ordre choisi", async () => {
+    const a = await repo.saveLegende({ nom: "A", periode: "1997-2008", titre: "Capitaine", description: "x", photoUrl: "/a.png" });
+    const b = await repo.saveLegende({ nom: "B" });
+    await repo.reorder("legende", [b.id, a.id]);
+    expect((await repo.getLegendes()).map((l) => l.nom)).toEqual(["B", "A"]);
+    await repo.saveLegende({ id: a.id, nom: "A bis" });
+    expect((await repo.getLegendeById(a.id))?.nom).toBe("A bis");
+    await repo.deleteLegende(b.id);
+    expect(await repo.getLegendes()).toHaveLength(1);
+  });
+
+  it("gère les liens des réseaux sociaux dans l'ordre choisi", async () => {
+    await repo.saveReseau({ reseau: "facebook", url: "https://facebook.com/x" });
+    const yt = await repo.saveReseau({ reseau: "youtube", url: "https://youtube.com/@x" });
+    expect((await repo.getReseaux()).map((r) => r.reseau)).toEqual(["facebook", "youtube"]);
+    await repo.deleteReseau(yt.id);
+    expect(await repo.getReseaux()).toHaveLength(1);
+  });
+});
+
+describe("réglages et ABC Cares", () => {
+  it("renvoie des réglages par défaut tant que rien n'est enregistré", async () => {
+    expect(await repo.getReglages()).toMatchObject({
+      logoUrl: null, heroMediaUrl: null, heroMediaType: "video", saisonCourante: "2025-2026", abcCaresCategorieId: null,
+    });
+  });
+
+  it("enregistre les réglages sans écraser ceux qu'on ne touche pas", async () => {
+    await repo.saveReglages({ logoUrl: "/logo.png", heroMediaUrl: "/hero.jpg", heroMediaType: "image" });
+    await repo.saveReglages({ saisonCourante: "2026-2027" });
+    expect(await repo.getReglages()).toMatchObject({
+      logoUrl: "/logo.png", heroMediaUrl: "/hero.jpg", heroMediaType: "image", saisonCourante: "2026-2027",
+    });
+  });
+
+  it("filtre les actualités par catégorie", async () => {
+    const cares = await repo.saveCategorie({ titre: "ABC Cares" });
+    await repo.saveActualite({ titre: "Don de ballons", date: d("2026-02-01"), categorieId: cares.id });
+    await repo.saveActualite({ titre: "Victoire", date: d("2026-02-02") });
+    expect((await repo.getActualites({ categorieId: cares.id })).map((a) => a.titre)).toEqual(["Don de ballons"]);
   });
 });

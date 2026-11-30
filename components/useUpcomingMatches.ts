@@ -12,9 +12,10 @@ function subscribe(onChange: () => void) {
 
 // L'accueil est mis en cache : on retire côté navigateur les matchs déjà commencés,
 // pour que le compte à rebours et le calendrier restent justes entre deux publications.
-export function useUpcomingMatches<T extends { date: string }>(matches: T[]): T[] {
+// Les matchs sans date (« à confirmer ») restent toujours au programme.
+export function useUpcomingMatches<T extends { date: string | null }>(matches: T[]): T[] {
   // Côté serveur et pendant l'hydratation : pas de filtrage, pour un rendu identique au HTML en cache.
   const now = useSyncExternalStore(subscribe, currentMinute, () => null);
   if (now === null) return matches;
-  return matches.filter((m) => new Date(m.date).getTime() > now);
+  return matches.filter((m) => m.date === null || new Date(m.date).getTime() > now);
 }

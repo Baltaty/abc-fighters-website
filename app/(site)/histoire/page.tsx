@@ -1,7 +1,12 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ResponsiveImage from "@/components/ResponsiveImage";
+import { getLegendes } from "@/lib/content/repository";
 
-export default function HistoirePage() {
+export const revalidate = false;
+
+export default async function HistoirePage() {
+  const legendes = await getLegendes();
   return (
     <>
       <Header />
@@ -58,6 +63,31 @@ export default function HistoirePage() {
               </div>
             ))}
           </div>
+
+          {legendes.length > 0 && (
+            <>
+              <div style={{ height: 80 }} aria-hidden="true" className="wp-block-spacer" />
+              <h2 className="wp-block-heading" id="hall-of-fame">Hall of Fame</h2>
+              <p>Ils ont écrit l&apos;histoire de l&apos;Abidjan Basketball Club.</p>
+              <div className="hall-of-fame">
+                {legendes.map((l) => (
+                  <article key={l.id} className="legend-card">
+                    <div className="legend-card__photo">
+                      {l.photoUrl && (
+                        <ResponsiveImage src={l.photoUrl} alt={l.nom} width={600} height={750} sizes="(max-width: 768px) 100vw, 33vw" />
+                      )}
+                    </div>
+                    <div className="legend-card__body">
+                      {l.periode && <div className="legend-card__periode">{l.periode}</div>}
+                      <h3 className="legend-card__name">{l.nom}</h3>
+                      {l.titre && <p className="legend-card__titre">{l.titre}</p>}
+                      {l.description && <p className="legend-card__description">{l.description}</p>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </main>
 

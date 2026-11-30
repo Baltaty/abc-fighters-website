@@ -5,8 +5,12 @@ import { getPartenaires } from "@/lib/content/repository";
 export const revalidate = false;
 
 export default async function PartenairesPage() {
-  const partners = (await getPartenaires()).map((p) => ({ id: p.id, name: p.nom, href: p.lien ?? "#", img: p.logoUrl }));
-  const sections = [{ title: "Partenaires", partners }];
+  const toLogo = (p: Awaited<ReturnType<typeof getPartenaires>>[number]) => ({ id: p.id, name: p.nom, href: p.lien ?? "#", img: p.logoUrl });
+  const [equipementiers, partenaires] = await Promise.all([getPartenaires("equipementier"), getPartenaires("partenaire")]);
+  const sections = [
+    { title: "Équipementier officiel", partners: equipementiers.map(toLogo) },
+    { title: "Partenaires", partners: partenaires.map(toLogo) },
+  ].filter((s) => s.partners.length > 0);
   return (
     <>
       <Header />

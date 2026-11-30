@@ -14,7 +14,8 @@ export function MatchForm({ match, blobEnabled }: { match?: Match; blobEnabled: 
         <h2>Rencontre</h2>
         <div className="form-grid">
           <TextField name="competition" label="Compétition" defaultValue={match?.competition} required placeholder="Ligue d'Or 1xBet" />
-          <TextField name="date" label="Date et heure" type="datetime-local" defaultValue={match ? toDateTimeLocal(match.date) : ""} required hint="Heure d'Abidjan." />
+          <TextField name="date" label="Date et heure" type="datetime-local" defaultValue={match?.date ? toDateTimeLocal(match.date) : ""} hint="Heure d'Abidjan. Vide si pas encore fixée : le site affiche « Date à confirmer »." />
+          <TextField name="journee" label="Journée" type="number" defaultValue={match?.journee} placeholder="1, 2, 3…" hint="Facultatif. Range les matchs sans date dans le calendrier." />
           <TextField name="domicile" label="Équipe à domicile" defaultValue={match?.domicile} required />
           <TextField name="exterieur" label="Équipe à l'extérieur" defaultValue={match?.exterieur} required />
           <ImageField name="logoDomicileUrl" label="Logo domicile" defaultValue={match?.logoDomicileUrl} blobEnabled={blobEnabled} aspect="square" hint="Logo ABC par défaut si vide." />

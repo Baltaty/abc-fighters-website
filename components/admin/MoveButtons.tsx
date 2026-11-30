@@ -1,7 +1,8 @@
 import { moveAction } from "@/app/admin/actions";
 import { Icon } from "./Icon";
+import type { OrderedKind } from "@/lib/content/repository";
 
-export function MoveButtons({ kind, id, first, last }: { kind: "joueur" | "partenaire" | "produit"; id: number; first: boolean; last: boolean }) {
+export function MoveButtons({ kind, id, first, last }: { kind: OrderedKind; id: number; first: boolean; last: boolean }) {
   return (
     <form action={moveAction} style={{ display: "inline-flex", gap: 4 }}>
       <input type="hidden" name="kind" value={kind} />
