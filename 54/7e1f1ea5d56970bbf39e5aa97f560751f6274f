@@ -1,0 +1,52 @@
+drizzle/0003_actualites_cadrage.sql
+  s_0c70df4768c7de::t_f083a69583dcc6 1
+app/admin/admin.css
+  s_0c70df4768c7de::t_0a0775100e245d 138-144,147-150
+  s_0c70df4768c7de::t_a620994e466c88 145-146
+lib/content/repository.ts
+  s_0c70df4768c7de::t_f083a69583dcc6 34,98
+lib/admin/parse.ts
+  s_0c70df4768c7de::t_f083a69583dcc6 57-64,129
+app/(site)/actualites/[slug]/page.tsx
+  s_0c70df4768c7de::t_9deff575e0492a 53
+lib/admin/parse.test.ts
+  s_0c70df4768c7de::t_ac65296aa5936c 23
+  s_0c70df4768c7de::t_9deff575e0492a 38-50
+app/(site)/abc-cares/page.tsx
+  s_0c70df4768c7de::t_9deff575e0492a 43
+components/NewsSection.tsx
+  s_0c70df4768c7de::t_9deff575e0492a 11,36
+app/globals.css
+  s_0c70df4768c7de::t_9de6a7d45a2f07 532-541
+components/ResponsiveImage.tsx
+  s_0c70df4768c7de::t_9deff575e0492a 4-8,11-12,15,20
+app/(site)/actualites/page.tsx
+  s_0c70df4768c7de::t_9deff575e0492a 34,54
+lib/db/schema.ts
+  s_0c70df4768c7de::t_f083a69583dcc6 50-51
+components/admin/ImageField.tsx
+  s_0c70df4768c7de::t_0a0775100e245d 18-19,22-24,26,37,81-84,90-126
+  s_0c70df4768c7de::t_aa5de085b8c125 127-128
+components/admin/ActualiteForm.tsx
+  s_0c70df4768c7de::t_0a0775100e245d 30-40
+drizzle/meta/0003_snapshot.json
+  s_0c70df4768c7de::t_7e49cc8181eae3 1-1069
+drizzle/meta/_journal.json
+  s_0c70df4768c7de::t_b0b6c8def253d0 25-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "547e1f1ea5d56970bbf39e5aa97f560751f6274f",
+  "prompts": {},
+  "sessions": {
+    "s_0c70df4768c7de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a6ba845-6591-4d3d-b6f4-a03e02dde78e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Baltaty <illchangeafrica@gmail.com>"
+    }
+  }
+}
