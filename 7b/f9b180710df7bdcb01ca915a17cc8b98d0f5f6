@@ -1,0 +1,30 @@
+components/admin/AdversaireForm.tsx
+  s_0c70df4768c7de::t_803b33d499f1e9 15
+lib/content/repository.test.ts
+  s_0c70df4768c7de::t_803b33d499f1e9 123
+public/ballon-adversaire.svg
+  s_0c70df4768c7de::t_1f0e286aac3707 1,9-11
+  s_0c70df4768c7de::t_bfeaaa84450136 2-8
+lib/site.ts
+  s_0c70df4768c7de::t_803b33d499f1e9 4-6
+lib/content/repository.ts
+  s_0c70df4768c7de::t_803b33d499f1e9 23,167,257,259,262
+app/admin/(espace)/adversaires/page.tsx
+  s_0c70df4768c7de::t_803b33d499f1e9 5,35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7bf9b180710df7bdcb01ca915a17cc8b98d0f5f6",
+  "prompts": {},
+  "sessions": {
+    "s_0c70df4768c7de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a6ba845-6591-4d3d-b6f4-a03e02dde78e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Baltaty <illchangeafrica@gmail.com>"
+    }
+  }
+}
