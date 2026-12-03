@@ -15,10 +15,15 @@ type Props = {
   aspect?: "wide" | "square" | "portrait";
   // Accepte aussi les vidéos : le type choisi est envoyé dans le champ caché `typeName`.
   video?: { typeName: string; defaultType: "image" | "video" };
+  // Point de cadrage : un clic sur l'image choisit la zone gardée visible quand le site la rogne.
+  focal?: { name: string; defaultValue?: string | null; previews: { label: string; ratio: string }[] };
 };
 
-export function ImageField({ name, label, defaultValue, hint, required, blobEnabled, aspect = "wide", video }: Props) {
+const CENTER = "50% 50%";
+
+export function ImageField({ name, label, defaultValue, hint, required, blobEnabled, aspect = "wide", video, focal }: Props) {
   const [url, setUrl] = useState(defaultValue ?? "");
+  const [point, setPoint] = useState(focal?.defaultValue || CENTER);
   const [type, setType] = useState(video?.defaultType ?? "image");
   const [status, setStatus] = useState<"idle" | "uploading" | "error">("idle");
   const [error, setError] = useState("");
@@ -29,6 +34,7 @@ export function ImageField({ name, label, defaultValue, hint, required, blobEnab
     setError("");
     try {
       setUrl(await uploadImage(file, blobEnabled));
+      setPoint(CENTER);
       setType(file.type.startsWith("video/") ? "video" : "image");
       setStatus("idle");
     } catch (e) {
@@ -72,8 +78,51 @@ export function ImageField({ name, label, defaultValue, hint, required, blobEnab
             )}
           </div>
           {status === "error" && <p className="field-error">{error}</p>}
+          {focal && <input type="hidden" name={focal.name} value={url ? point : ""} />}
+          {focal && url && type === "image" && (
+            <FocalPicker url={url} point={point} onChange={setPoint} previews={focal.previews} />
+          )}
         </div>
       )}
     </Field>
+  );
+}
+
+function FocalPicker({ url, point, onChange, previews }: {
+  url: string; point: string; onChange: (p: string) => void; previews: { label: string; ratio: string }[];
+}) {
+  const [x, y] = point.split(" ");
+  function pick(e: React.MouseEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = Math.round(((e.clientX - r.left) / r.width) * 100);
+    const py = Math.round(((e.clientY - r.top) / r.height) * 100);
+    onChange(`${Math.max(0, Math.min(100, px))}% ${Math.max(0, Math.min(100, py))}%`);
+  }
+  return (
+    <div className="focal">
+      <p className="focal-title">Cadrage</p>
+      <p className="field-hint">Cliquez sur la partie à garder visible (un visage, par exemple). Les aperçus montrent ce qu&apos;affiche le site.</p>
+      <div className="focal-image" onClick={pick} role="button" aria-label="Choisir le point de cadrage" tabIndex={-1}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt="" draggable={false} />
+        <span className="focal-dot" style={{ left: x, top: y }} aria-hidden="true" />
+      </div>
+      <div className="focal-previews">
+        {previews.map((p) => (
+          <figure key={p.label}>
+            <div style={{ aspectRatio: p.ratio }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt="" style={{ objectPosition: point }} />
+            </div>
+            <figcaption>{p.label}</figcaption>
+          </figure>
+        ))}
+      </div>
+      {point !== CENTER && (
+        <button type="button" className="btn btn-ghost btn-small" onClick={() => onChange(CENTER)}>
+          <Icon name="refresh" />Recentrer
+        </button>
+      )}
+    </div>
   );
 }

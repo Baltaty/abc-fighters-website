@@ -40,7 +40,7 @@ export default async function AbcCaresPage() {
                 <a key={a.id} href={`/actualites/${a.slug}`} className="actu-card actu-card--small">
                   {a.imageUrl && (
                     <div className="actu-card__image">
-                      <ResponsiveImage src={a.imageUrl} alt={a.titre} width={433} height={258} sizes="(max-width: 768px) 100vw, 33vw" />
+                      <ResponsiveImage src={a.imageUrl} position={a.imagePosition} alt={a.titre} width={433} height={258} sizes="(max-width: 768px) 100vw, 33vw" />
                     </div>
                   )}
                   <div className="actu-card__content">

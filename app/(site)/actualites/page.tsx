@@ -31,7 +31,7 @@ export default async function ActualitesPage() {
                   <a key={a.id} href={`/actualites/${a.slug}`} className="actu-card actu-card--large">
                     {a.imageUrl && (
                       <div className="actu-card__image">
-                        <ResponsiveImage src={a.imageUrl} alt={a.titre} width={655} height={532} sizes="(max-width: 768px) 100vw, 50vw" priority={i === 0} />
+                        <ResponsiveImage src={a.imageUrl} position={a.imagePosition} alt={a.titre} width={655} height={532} sizes="(max-width: 768px) 100vw, 50vw" priority={i === 0} />
                       </div>
                     )}
                     <div className="actu-card__content">
@@ -51,7 +51,7 @@ export default async function ActualitesPage() {
                     <a key={a.id} href={`/actualites/${a.slug}`} className="actu-card actu-card--small">
                       {a.imageUrl && (
                         <div className="actu-card__image">
-                          <ResponsiveImage src={a.imageUrl} alt={a.titre} width={433} height={258} sizes="(max-width: 768px) 100vw, 33vw" />
+                          <ResponsiveImage src={a.imageUrl} position={a.imagePosition} alt={a.titre} width={433} height={258} sizes="(max-width: 768px) 100vw, 33vw" />
                         </div>
                       )}
                       <div className="actu-card__content">

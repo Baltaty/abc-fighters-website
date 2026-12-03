@@ -1,0 +1,1 @@
+ALTER TABLE "actualites" ADD COLUMN "image_position" text;

@@ -22,6 +22,13 @@
       "when": 1796056941854,
       "tag": "0002_adversaires",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796306523408,
+      "tag": "0003_actualites_cadrage",
+      "breakpoints": true
     }
   ]
 }

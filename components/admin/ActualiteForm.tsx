@@ -27,7 +27,17 @@ export function ActualiteForm({ actualite, categories, blobEnabled }: { actualit
             <TextField name="slug" label="Adresse de la page" defaultValue={actualite?.slug} hint="Laissez vide pour la générer depuis le titre." placeholder="victoire-contre-asa" />
           </div>
           <div className="panel">
-            <ImageField name="imageUrl" label="Image principale" defaultValue={actualite?.imageUrl} blobEnabled={blobEnabled} hint="Format paysage, 1200 × 675 px minimum." />
+            <ImageField name="imageUrl" label="Image principale" defaultValue={actualite?.imageUrl} blobEnabled={blobEnabled} hint="Format paysage, 1200 × 675 px minimum."
+              focal={{
+                name: "imagePosition",
+                defaultValue: actualite?.imagePosition,
+                previews: [
+                  { label: "Article", ratio: "1200 / 630" },
+                  { label: "Grande carte", ratio: "655 / 532" },
+                  { label: "Carte", ratio: "433 / 258" },
+                ],
+              }}
+            />
           </div>
           <div className="form-actions">
             <SubmitButton>{actualite ? "Enregistrer" : "Créer l'actualité"}</SubmitButton>

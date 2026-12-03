@@ -54,6 +54,14 @@ class Reader {
     return v;
   }
 
+  // Point de cadrage « x% y% » ; une valeur illisible retombe sur le centre (null).
+  focal(key: string): string | null {
+    const m = /^(\d{1,3}(?:\.\d+)?)% (\d{1,3}(?:\.\d+)?)%$/.exec(this.raw(key));
+    if (!m) return null;
+    const [x, y] = [m[1], m[2]].map((v) => Math.min(100, Math.round(Number(v))));
+    return x === 50 && y === 50 ? null : `${x}% ${y}%`;
+  }
+
   checkbox(key: string) {
     return this.fd.get(key) === "on";
   }
@@ -118,6 +126,7 @@ export function parseActualite(fd: FormData): Parsed<Omit<ActualiteInput, "id">>
     date,
     categorieId: r.int("categorieId"),
     imageUrl: r.url("imageUrl"),
+    imagePosition: r.focal("imagePosition"),
     resume: r.optional("resume"),
     contenu: sanitizeRichText(r.optional("contenu") ?? ""),
     publie: r.checkbox("publie"),

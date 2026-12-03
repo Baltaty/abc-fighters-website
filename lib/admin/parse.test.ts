@@ -20,7 +20,7 @@ describe("parseActualite", () => {
       ok: true,
       data: {
         titre: "Victoire", slug: undefined, date: new Date("2026-04-25T17:00:00Z"), categorieId: 3,
-        imageUrl: "https://x/y.jpg", resume: null, contenu: "<p>ok</p>", publie: true,
+        imageUrl: "https://x/y.jpg", imagePosition: null, resume: null, contenu: "<p>ok</p>", publie: true,
       },
     });
   });
@@ -32,6 +32,19 @@ describe("parseActualite", () => {
   it("signale les champs obligatoires manquants", () => {
     const r = parseActualite(fd({ titre: " ", date: "" }));
     expect(r).toEqual({ ok: false, errors: { titre: "Le titre est obligatoire.", date: "La date est obligatoire." } });
+  });
+});
+
+describe("cadrage des images", () => {
+  const base = { titre: "T", date: "2026-04-25T17:00" };
+  it("garde un point de cadrage valide, arrondi et borné", () => {
+    expect(parseActualite(fd({ ...base, imagePosition: "30.4% 12%" }))).toMatchObject({ ok: true, data: { imagePosition: "30% 12%" } });
+    expect(parseActualite(fd({ ...base, imagePosition: "140% 5%" }))).toMatchObject({ ok: true, data: { imagePosition: "100% 5%" } });
+  });
+  it("retombe sur le centre pour une valeur vide, centrée ou illisible", () => {
+    for (const v of ["", "50% 50%", "top; color:red", "left"]) {
+      expect(parseActualite(fd({ ...base, imagePosition: v }))).toMatchObject({ ok: true, data: { imagePosition: null } });
+    }
   });
 });
 

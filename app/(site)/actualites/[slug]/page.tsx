@@ -50,7 +50,7 @@ export default async function ActualiteDetail({ params }: Props) {
 
           {article.imageUrl && (
             <div className="article-detail__image">
-              <ResponsiveImage src={article.imageUrl} alt={article.titre} width={1200} height={630} sizes="(max-width: 1200px) 100vw, 1200px" priority />
+              <ResponsiveImage src={article.imageUrl} position={article.imagePosition} alt={article.titre} width={1200} height={630} sizes="(max-width: 1200px) 100vw, 1200px" priority />
             </div>
           )}
 

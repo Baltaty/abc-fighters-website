@@ -529,3 +529,13 @@ footer.page-footer .social-menu {
 @media only screen and (min-width: 769px) and (max-width: 1100px) {
   .hall-of-fame { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Effectifs : numéro du joueur au-dessus de la photo (elle le masquait parfois). */
+.player-card .number {
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+.player-card .data {
+  z-index: 2;
+}

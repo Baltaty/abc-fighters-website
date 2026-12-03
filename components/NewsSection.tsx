@@ -8,6 +8,7 @@ export type NewsCard = {
   categorie?: string | null;
   resume?: string | null;
   imageUrl?: string | null;
+  imagePosition?: string | null;
 };
 
 export default function NewsSection({ articles }: { articles: NewsCard[] }) {
@@ -32,7 +33,7 @@ export default function NewsSection({ articles }: { articles: NewsCard[] }) {
             <a key={article.id} href={`/actualites/${article.slug}`} className="actu-card actu-card--small">
               {article.imageUrl && (
                 <div className="actu-card__image">
-                  <ResponsiveImage src={article.imageUrl} alt={article.titre} width={990} height={557} sizes="(max-width: 768px) 100vw, 33vw" />
+                  <ResponsiveImage src={article.imageUrl} position={article.imagePosition} alt={article.titre} width={990} height={557} sizes="(max-width: 768px) 100vw, 33vw" />
                 </div>
               )}
               <div className="actu-card__content">

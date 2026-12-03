@@ -31,6 +31,7 @@ const actualiteColumns = {
   date: actualites.date,
   resume: actualites.resume,
   imageUrl: actualites.imageUrl,
+  imagePosition: actualites.imagePosition,
   publie: actualites.publie,
   categorieId: actualites.categorieId,
   categorie: categories.titre,
@@ -94,6 +95,7 @@ export type ActualiteInput = {
   date: Date;
   categorieId?: number | null;
   imageUrl?: string | null;
+  imagePosition?: string | null;
   resume?: string | null;
   contenu?: string;
   publie?: boolean;

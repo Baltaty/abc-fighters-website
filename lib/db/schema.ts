@@ -47,6 +47,8 @@ export const actualites = pgTable(
     date: timestamp("date", { withTimezone: true }).notNull(),
     categorieId: integer("categorie_id").references(() => categories.id, { onDelete: "set null" }),
     imageUrl: text("image_url"),
+    // Point de cadrage choisi dans l'admin (« 50% 30% ») : zone gardée visible quand l'image est rognée.
+    imagePosition: text("image_position"),
     resume: text("resume"),
     contenu: text("contenu").notNull().default(""),
     publie: boolean("publie").notNull().default(true),
