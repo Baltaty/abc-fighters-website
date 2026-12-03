@@ -1,0 +1,43 @@
+components/admin/PartenaireForm.tsx
+  s_0c70df4768c7de::t_7d58206ef7fe77 8,10,24-27
+lib/logo.ts
+  s_0c70df4768c7de::t_5261ace5e59f47 1-134
+app/admin/actions.ts
+  s_0c70df4768c7de::t_f33e2a6b35f65a 11,242-251
+  s_0c70df4768c7de::t_3adcd6ad1b6b8d 252-253
+lib/logo.test.ts
+  s_0c70df4768c7de::t_dacc799545a9e5 1-42,46-66
+  s_0c70df4768c7de::t_4d90320bd9fe62 43-45
+lib/logo-store.ts
+  s_0c70df4768c7de::t_4487a702a2454e 1-46
+app/admin/(espace)/partenaires/[id]/page.tsx
+  s_0c70df4768c7de::t_7d58206ef7fe77 5,26
+package.json
+  s_0c70df4768c7de::t_3885b67485b97b 33-34
+app/admin/admin.css
+  s_0c70df4768c7de::t_7d58206ef7fe77 266-276
+components/admin/ImageField.tsx
+  s_0c70df4768c7de::t_5eedd26b1622e6 7,21-22,27,31,33,39,41-46,58-80,102-104,107,112-117,120-121
+  s_0c70df4768c7de::t_7d58206ef7fe77 170-195,198
+  s_0c70df4768c7de::t_a813cb09fa62f5 196-197
+app/admin/(espace)/partenaires/nouveau/page.tsx
+  s_0c70df4768c7de::t_7d58206ef7fe77 5,17
+package-lock.json
+  s_0c70df4768c7de::t_6a3d1a135a1b16 26-27,194,204,288
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "36d4d3784591fbf591d76c89519547e2ed8fa533",
+  "prompts": {},
+  "sessions": {
+    "s_0c70df4768c7de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a6ba845-6591-4d3d-b6f4-a03e02dde78e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Baltaty <illchangeafrica@gmail.com>"
+    }
+  }
+}
