@@ -20,6 +20,7 @@ import {
 import { slugify } from "@/lib/slug";
 import { trierSaisons } from "@/lib/saison";
 import { equipeInfo } from "@/lib/equipes";
+import { DEFAULT_ADVERSAIRE_LOGO } from "@/lib/site";
 
 // ─── Actualités ──────────────────────────────────────────────────────────────
 
@@ -163,7 +164,7 @@ async function resolveEquipes(input: MatchInput) {
   if (!adv) throw new Error("Équipe adverse introuvable.");
   // Logo ABC laissé vide : le site affiche le logo du club défini dans les réglages.
   const abc = { nom: equipeInfo(input.equipe)?.nomMatch ?? "ABC", logo: null };
-  const autre = { nom: adv.nom, logo: adv.logoUrl };
+  const autre = { nom: adv.nom, logo: adv.logoUrl ?? DEFAULT_ADVERSAIRE_LOGO };
   const [dom, ext] = input.abcDomicile ? [abc, autre] : [autre, abc];
   return {
     domicile: dom.nom, logoDomicileUrl: dom.logo,
@@ -253,11 +254,12 @@ export async function saveAdversaire(input: AdversaireInput) {
   return getDb().transaction(async (tx) => {
     const [row] = await tx.update(adversaires).set(values).where(eq(adversaires.id, id)).returning();
     if (!row) return row;
+    const logo = row.logoUrl ?? DEFAULT_ADVERSAIRE_LOGO;
     await tx.update(matchs)
-      .set({ domicile: row.nom, logoDomicileUrl: row.logoUrl })
+      .set({ domicile: row.nom, logoDomicileUrl: logo })
       .where(and(eq(matchs.adversaireId, id), eq(matchs.abcDomicile, false)));
     await tx.update(matchs)
-      .set({ exterieur: row.nom, logoExterieurUrl: row.logoUrl })
+      .set({ exterieur: row.nom, logoExterieurUrl: logo })
       .where(and(eq(matchs.adversaireId, id), eq(matchs.abcDomicile, true)));
     return row;
   });

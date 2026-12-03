@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/admin/Icon";
 import { requireAdmin } from "@/lib/auth/session";
 import { getAdversaires } from "@/lib/content/repository";
+import { DEFAULT_ADVERSAIRE_LOGO } from "@/lib/site";
 
 export const metadata = { title: "Équipes adverses" };
 
@@ -31,7 +32,7 @@ export default async function AdversairesAdmin() {
               {equipes.map((e) => (
                 <tr key={e.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <td>{e.logoUrl ? <img className="thumb thumb-square" src={e.logoUrl} alt="" /> : <span className="thumb thumb-square" />}</td>
+                  <td><img className="thumb thumb-square" src={e.logoUrl ?? DEFAULT_ADVERSAIRE_LOGO} alt="" /></td>
                   <td><Link className="row-title" href={`/admin/adversaires/${e.id}`}>{e.nom}</Link></td>
                   <td className="num">{e.nbMatchs}</td>
                   <td className="actions"><Link className="btn btn-small btn-outline" href={`/admin/adversaires/${e.id}`}>Modifier</Link></td>

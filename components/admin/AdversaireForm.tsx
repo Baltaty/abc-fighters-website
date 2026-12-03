@@ -12,7 +12,7 @@ export function AdversaireForm({ adversaire, blobEnabled }: { adversaire?: Adver
       <div className="panel">
         <div className="form-grid">
           <TextField name="nom" label="Nom de l'équipe" defaultValue={adversaire?.nom} required placeholder="ASA" hint="Tel qu'il s'affiche sur le site, dans le calendrier des matchs." />
-          <ImageField name="logoUrl" label="Logo" defaultValue={adversaire?.logoUrl} blobEnabled={blobEnabled} aspect="square" hint="PNG à fond transparent de préférence." />
+          <ImageField name="logoUrl" label="Logo" defaultValue={adversaire?.logoUrl} blobEnabled={blobEnabled} aspect="square" hint="PNG à fond transparent de préférence. Sans logo, un ballon de basket s'affiche à la place." />
         </div>
       </div>
       <div className="form-actions">

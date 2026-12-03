@@ -120,6 +120,7 @@ describe("équipes adverses", () => {
   it("garde les matchs quand on supprime l'équipe adverse", async () => {
     const asa = await repo.saveAdversaire({ nom: "ASA" });
     const m = await repo.saveMatch({ competition: "Ligue", date: null, equipe: "masculine", adversaireId: asa.id, abcDomicile: true });
+    expect(m.logoExterieurUrl).toBe("/ballon-adversaire.svg");
     await repo.deleteAdversaire(asa.id);
     expect(await repo.getMatchById(m.id)).toMatchObject({ exterieur: "ASA", adversaireId: null });
   });
