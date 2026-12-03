@@ -1908,7 +1908,7 @@ button.btn,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 1.2em;
 }
 a.btn.blue,
@@ -2073,7 +2073,7 @@ textarea::placeholder {
   color: #FFFFFF;
   background: #0E0E0E;
   font-size: 1.2em;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   height: auto;
   border: 0;
   margin: 0;
@@ -2201,7 +2201,7 @@ form.document-form p.cb a {
 }
 .form-confirm {
   text-align: center;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 2em;
 }
 form.perf-camp-form {
@@ -2336,7 +2336,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: normal;
 }
 strong {
@@ -2468,7 +2468,7 @@ footer.page-footer ul.menu li {
   font-size: 1.2em;
 }
 footer.page-footer ul.menu li a {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 footer.page-footer .social-menu {
   text-align: center;
@@ -2491,14 +2491,14 @@ footer.page-footer.tickets-footer .site-logo {
 footer.page-footer [id^=pbb_social] .footer-widget-title {
   text-align: center;
   margin: 10px 0;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 .euroleague-wrapper {
   overflow: hidden;
 }
 header.site-header {
   padding: 20px 0;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   background: #0E0E0E;
   position: sticky;
   top: 0;
@@ -2542,7 +2542,7 @@ header.site-header button.burger-menu {
   padding: 0 15px;
   margin: 0 10px;
   border: none;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: inherit;
   cursor: pointer;
 }
@@ -2590,7 +2590,7 @@ nav.pagination {
   display: block;
   width: 100%;
   margin: 40px 0;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 18px;
 }
 nav.pagination span,
@@ -2820,7 +2820,7 @@ main.news .news-topbar #searchform {
   margin: 40px 0;
 }
 .single-news .post-summary .summary-title {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 2em;
   margin-bottom: 1em;
 }
@@ -2853,7 +2853,7 @@ main.news .news-topbar #searchform {
   margin-right: 15px;
 }
 .share-buttons li.share {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   margin-right: 30px;
 }
 .video-container {
@@ -2871,7 +2871,7 @@ main.news .news-topbar #searchform {
   top: 0;
 }
 #mobile-buttons {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 20px;
   gap: 20px;
   display: flex;
@@ -2901,7 +2901,7 @@ main.news .news-topbar #searchform {
   padding-bottom: 50px;
 }
 #mobile-menu > li > a {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 20px;
 }
 #mobile-menu > li.menu-item-has-children {
@@ -2992,7 +2992,7 @@ body.mega-open {
 }
 #welcome-popin-modal .cta .button {
   font-size: 1.2em;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   display: block;
   text-align: center;
   border: 1px solid #0E0E0E;
@@ -3035,7 +3035,7 @@ body.mega-open {
   color: var(--textcolor, #fff);
   padding: 10px 0;
   overflow: hidden;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 .infobanner .ticker {
   display: flex;
@@ -3241,7 +3241,7 @@ body.mega-open {
 }
 .schedule-game .teams,
 .schedule-game .tickets-preview {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 .schedule-game .infos .icon {
   opacity: .3;
@@ -3301,7 +3301,7 @@ body.mega-open {
   border-radius: 60px;
   padding: 5px 15px;
   background: #FF0000;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   margin-top: 6px;
 }
 .match-card {
@@ -3321,7 +3321,7 @@ body.mega-open {
 .match-card .logos {
   font-size: 30px;
   line-height: 1em;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 .match-card .score {
   display: flex;
@@ -3384,7 +3384,7 @@ body.mega-open {
   border-radius: 60px;
   padding: 5px 15px;
   background: #FF0000;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 .match-card.upcoming-card {
   background: #d90502 url('/basketball-ball-black-background.png') no-repeat center center;
@@ -3398,7 +3398,7 @@ body.mega-open {
   font-size: 30px;
   line-height: 1em;
   margin-bottom: 20px;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 .match-card.upcoming-card .btn {
   color: #d90502;
@@ -3483,7 +3483,7 @@ body.mega-open {
   line-height: 28px;
   background: #fff;
   color: #0E0E0E;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   padding: 0 15px;
   border-radius: 14px;
   margin: 0 8px 8px 0;
@@ -3512,7 +3512,7 @@ body.mega-open {
 .player-card .number {
   font-size: 106px;
   line-height: 1em;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   margin: 20px 30px;
   opacity: 1;
   color: #d90502;
@@ -3528,7 +3528,7 @@ body.mega-open {
 .player-card .position {
   display: inline-block;
   line-height: 29px;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   padding: 0 15px;
   border-radius: 15px;
   background: #FFFFFF;
@@ -3540,7 +3540,7 @@ body.mega-open {
 }
 .player-card .profile {
   display: block;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.25);
   padding-top: 10px;
@@ -3568,7 +3568,7 @@ ul.alphabetical-filters li a {
   border-radius: 22px;
   text-align: center;
   font-size: 1.1em;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 ul.alphabetical-filters li span {
   opacity: .25;
@@ -3794,7 +3794,7 @@ div.paris-pour-paris img {
   justify-content: center;
 }
 .pbb-block.page-title.has-submenu.links-submenu .page-menu {
-  font-family: var(--font-slam-dunk);
+  font-family: var(--font-display);
   font-size: 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -3845,7 +3845,7 @@ div.paris-pour-paris img {
   width: 100%;
 }
 .pbb-block.home-header .smooth-scroll {
-  font-family: var(--font-slam-dunk);
+  font-family: var(--font-display);
   position: absolute;
   right: 0;
   top: 50%;
@@ -3892,7 +3892,7 @@ div.paris-pour-paris img {
   background: #181818;
   text-align: center;
   font-size: 16px;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   padding: 5px 0;
 }
 .pbb-block.last-news .news-list .news-inline .date span {
@@ -3966,11 +3966,11 @@ div.paris-pour-paris img {
   padding: 0;
   text-transform: uppercase;
   font-size: 20px;
-  font-family: var(--font-slam-dunk);
+  font-family: var(--font-display);
 }
 .pbb-block.newsletter-form .confirm {
   text-align: center;
-  font-family: var(--font-slam-dunk);
+  font-family: var(--font-display);
   color: #FF0000;
   font-size: 2em;
   margin-top: 30px;
@@ -4023,7 +4023,7 @@ div.paris-pour-paris img {
   margin: 0 auto 30px;
 }
 .title-cta .title {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 400;
   font-size: 3em;
   width: 900px;
@@ -4041,7 +4041,7 @@ table.standings td:not(.team) {
   text-align: center;
 }
 table.standings thead th {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 400;
   opacity: .6;
 }
@@ -4063,10 +4063,10 @@ table.standings .diff .icon-arrow-down {
 table.standings .rank {
   width: 40px;
   text-align: center;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 table.standings .team {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 table.standings td.team {
   font-size: 1.4667em;
@@ -4123,7 +4123,7 @@ table.standings .logo {
   gap: 20px;
   display: flex;
   align-items: center;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 2em;
   line-height: 1em;
 }
@@ -4167,7 +4167,7 @@ table.standings .logo {
   gap: 40px;
 }
 .pbb-block.faq .collapsible-header .title {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 2em;
 }
 .pbb-block.faq .collapsible-header .toggle {
@@ -4291,7 +4291,7 @@ table.standings .logo {
 .pbb-block.next-game-counter {
   background: #d90502 url('/basketball-ball-black-background.png') no-repeat center center;
   padding: 20px 30px;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 2em;
   line-height: 1.2em;
   text-align: center;
@@ -4401,7 +4401,7 @@ table.standings .logo {
   object-fit: cover;
 }
 .pbb-block.pack-cards .vertical-card .title {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   text-transform: uppercase;
 }
 .pbb-block.pack-cards .vertical-card .hover {
@@ -4422,7 +4422,7 @@ table.standings .logo {
 .pbb-block.pack-cards .vertical-card .hover .cta-title {
   font-size: 3em;
   text-transform: uppercase;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   line-height: 1.2em;
 }
 .pbb-block.pack-cards .vertical-card .hover .btn {
@@ -4488,7 +4488,7 @@ table.standings .logo {
 .pbb-block.performance-camps .perf-camp h3.product-name {
   font-size: 2em;
   margin: 12px 0;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   line-height: 1.2em;
 }
 .pbb-block.performance-camps .perf-camp .button {
@@ -4509,7 +4509,7 @@ table.standings .logo {
   gap: 15px;
   margin: 30px 0 50px;
   font-size: 18px;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 .pbb-block.performance-camps .camps-filters li {
   margin: 0;
@@ -4659,7 +4659,7 @@ table.standings .logo {
 .pbb-block.subscriptions-compare .offer .price {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   gap: 1em;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 1.8em;
   display: flex;
   margin-bottom: 10px;
@@ -4788,7 +4788,7 @@ table.standings .logo {
   color: #0E0E0E;
   padding: 2px 8px;
   border-radius: 60px;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
 .shop-card a {
   display: block;

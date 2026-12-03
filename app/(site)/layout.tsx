@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { slamDunk } from "../fonts";
+import { display } from "../fonts";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ export default function RootLayout({
         <link rel="stylesheet" href="/pbb.26.css" />
         <link rel="stylesheet" href="/flickity.css" media="screen" />
       </head>
-      <body className={slamDunk.variable} suppressHydrationWarning>{children}</body>
+      <body className={display.variable} suppressHydrationWarning>{children}</body>
     </html>
   );
 }

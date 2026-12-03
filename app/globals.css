@@ -14,14 +14,18 @@
   font-display: swap;
 }
 
-.font-slam-dunk,
+.font-display,
 h1, h2, h3, h4, h5, h6,
 .title,
 .shadow-title,
 .title-cta .title,
 .p4p-cta h2 {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
 }
+
+/* Police du club : Big Shoulders en coupe « Display » (opsz 72) et graisse Bold (wght 700).
+   Héritée partout ; les polices non variables (NeueMontreal, icônes) l'ignorent. */
+body { font-variation-settings: "opsz" 72, "wght" 700; }
 
 /* Embla carousel base styles */
 .embla {
@@ -410,7 +414,7 @@ footer.page-footer .social-menu {
   border-top: 4px solid #d90502;
 }
 .palmares-card__number {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 5em;
   color: #d90502;
   line-height: 1;
@@ -421,7 +425,7 @@ footer.page-footer .social-menu {
   vertical-align: super;
 }
 .palmares-card__label {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 1.1em;
   margin-bottom: 8px;
 }
@@ -463,12 +467,12 @@ footer.page-footer .social-menu {
 .legend-card:hover .legend-card__photo img { filter: none; }
 .legend-card__body { padding: 24px; }
 .legend-card__periode {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   color: #d90502;
   font-size: 1.2em;
 }
 .legend-card__name {
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: 2em;
   line-height: 1;
   margin: 6px 0 10px;
@@ -489,7 +493,7 @@ footer.page-footer .social-menu {
   padding: 8px 18px;
   border: 1px solid currentColor;
   border-radius: 20px;
-  font-family: var(--font-slam-dunk), sans-serif;
+  font-family: var(--font-display), sans-serif;
   text-decoration: none;
   opacity: 0.6;
 }

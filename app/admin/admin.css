@@ -1,7 +1,7 @@
 @font-face { font-family: "NeueMontreal"; src: url("/fonts/PPNeueMontreal-Book.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "NeueMontreal"; src: url("/fonts/PPNeueMontreal-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
 
-/* Charte du site : noir #0E0E0E, rouge #d90502, Slam Dunk pour le titrage, NeueMontreal pour le texte. */
+/* Charte du site : noir #0E0E0E, rouge #d90502, Big Shoulders Display Bold pour le titrage, NeueMontreal pour le texte. */
 :root {
   --black: #0e0e0e;
   --black-2: #181818;
@@ -16,7 +16,7 @@
   --line: #e6e6e6;
   --line-strong: #cfcfcf;
   --subtle: #f6f6f6;
-  --display: var(--font-slam-dunk), "Arial Narrow", sans-serif;
+  --display: var(--font-display), "Arial Narrow", sans-serif;
   --text: "NeueMontreal", system-ui, -apple-system, "Segoe UI", sans-serif;
   --header-h: 64px;
   --strip-h: 20px;
@@ -25,6 +25,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
+/* Police du club : Big Shoulders en coupe « Display » (opsz 72) et graisse Bold (wght 700).
+   Héritée partout ; les polices non variables (NeueMontreal, icônes) l'ignorent. */
+body { font-variation-settings: "opsz" 72, "wght" 700; }
 .admin-body { font-family: var(--text); font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--white); -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: normal; line-height: 1; letter-spacing: 0.01em; }
@@ -77,7 +80,7 @@ h1 strong, .outline { font-weight: normal; color: transparent; -webkit-text-stro
 .panel h2 { font-size: 26px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
 .panel h2 .icon { font-size: 20px; color: var(--red); }
 
-/* ─── Boutons (pilules en Slam Dunk, comme sur le site) ─── */
+/* ─── Boutons (pilules en Big Shoulders, comme sur le site) ─── */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: 20px; border: 1.5px solid var(--black); background: var(--black); color: var(--white); font-family: var(--display); font-size: 17px; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
 .btn:hover { background: var(--black-3); border-color: var(--black-3); }
 .btn:disabled { opacity: 0.55; cursor: progress; }
