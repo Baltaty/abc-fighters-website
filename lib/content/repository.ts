@@ -197,8 +197,10 @@ export async function getMatchs() {
     journee: m.journee ?? undefined,
     domicile: m.domicile,
     exterieur: m.exterieur,
-    logoDomicileUrl: m.logoDomicileUrl ?? undefined,
-    logoExterieurUrl: m.logoExterieurUrl ?? undefined,
+    // Adversaire sans logo (même enregistré avant l'ajout du ballon par défaut) : ballon.
+    // Côté ABC, vide = logo du club, choisi par le composant.
+    logoDomicileUrl: m.logoDomicileUrl ?? (m.adversaireId && !m.abcDomicile ? DEFAULT_ADVERSAIRE_LOGO : undefined),
+    logoExterieurUrl: m.logoExterieurUrl ?? (m.adversaireId && m.abcDomicile ? DEFAULT_ADVERSAIRE_LOGO : undefined),
     lieu: m.lieu ?? undefined,
     lienBilletterie: m.lienBilletterie ?? undefined,
     lienDiffusion: m.diffusionLabel && m.diffusionUrl ? { label: m.diffusionLabel, href: m.diffusionUrl } : undefined,

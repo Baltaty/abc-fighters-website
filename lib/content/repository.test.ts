@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { setupTestDb } from "@/tests/setup-db";
 import * as repo from "./repository";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import { matchs } from "@/lib/db/schema";
 
 setupTestDb();
 
@@ -123,6 +126,14 @@ describe("équipes adverses", () => {
     expect(m.logoExterieurUrl).toBe("/ballon-adversaire.svg");
     await repo.deleteAdversaire(asa.id);
     expect(await repo.getMatchById(m.id)).toMatchObject({ exterieur: "ASA", adversaireId: null });
+  });
+
+  it("affiche le ballon pour un adversaire sans logo, même sur un match enregistré sans", async () => {
+    const soa = await repo.saveAdversaire({ nom: "SOA" });
+    const m = await repo.saveMatch({ competition: "Ligue", date: null, equipe: "feminine", adversaireId: soa.id, abcDomicile: false });
+    await getDb().update(matchs).set({ logoDomicileUrl: null }).where(eq(matchs.id, m.id));
+    const [pub] = await repo.getMatchs();
+    expect(pub).toMatchObject({ domicile: "SOA", logoDomicileUrl: "/ballon-adversaire.svg", logoExterieurUrl: undefined });
   });
 
   it("refuse deux équipes adverses du même nom", async () => {
