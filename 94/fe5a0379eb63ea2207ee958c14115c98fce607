@@ -1,0 +1,31 @@
+public/pbb.26.css
+  s_0c70df4768c7de::t_c824d8a9f54ff4 1911,2076,2204,2339,2471,2494,2501,2545,2593,2823,2856,2874,2904,2995,3038,3244,3304,3324,3387,3401,3486,3515,3531,3543,3571,3797,3848,3895,3969,3973,4026,4044,4066,4069,4126,4170,4294,4404,4425,4491,4512,4662,4791
+app/globals.css
+  s_0c70df4768c7de::t_c824d8a9f54ff4 17,23,417,428,470,475,496
+  s_0c70df4768c7de::t_39999e376f2751 26-29
+app/(site)/layout.tsx
+  s_0c70df4768c7de::t_c824d8a9f54ff4 2,38
+app/admin/admin.css
+  s_0c70df4768c7de::t_39999e376f2751 4,28-30,83
+  s_0c70df4768c7de::t_c824d8a9f54ff4 19
+app/admin/layout.tsx
+  s_0c70df4768c7de::t_c824d8a9f54ff4 2,13
+app/fonts.ts
+  s_0c70df4768c7de::t_c824d8a9f54ff4 1,3-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "94fe5a0379eb63ea2207ee958c14115c98fce607",
+  "prompts": {},
+  "sessions": {
+    "s_0c70df4768c7de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a6ba845-6591-4d3d-b6f4-a03e02dde78e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Baltaty <illchangeafrica@gmail.com>"
+    }
+  }
+}
