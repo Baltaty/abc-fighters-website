@@ -263,3 +263,14 @@ table.data .actions > * { display: inline-flex; vertical-align: middle; margin-l
 .panel .table-wrap { border: 0; }
 .social-name { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 18px; }
 .social-name .icon { font-size: 20px; color: var(--red); width: 22px; text-align: center; }
+
+/* Aperçu d'un logo partenaire : bande rouge du bas de page et cases de la page Partenaires. */
+.logo-preview { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.logo-preview .field-hint { margin: 0; }
+.logo-preview-ticker { background: #d90502; display: flex; align-items: center; gap: 20px; padding: 10px 16px; overflow: hidden; }
+.logo-preview-ticker img { height: 90px; width: auto; flex: none; filter: brightness(0) invert(1); opacity: .55; }
+.logo-preview-ticker img.is-current { opacity: 1; }
+.logo-preview-tiles { display: flex; gap: 12px; flex-wrap: wrap; }
+.logo-preview-tiles > div { width: 130px; height: 130px; background: #181818; border-radius: 14px; padding: 7px; display: grid; place-items: center; opacity: .55; }
+.logo-preview-tiles > div.is-current { opacity: 1; outline: 2px solid #d90502; }
+.logo-preview-tiles img { width: 100%; height: auto; }

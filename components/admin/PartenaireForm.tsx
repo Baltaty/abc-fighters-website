@@ -5,9 +5,9 @@ import { AdminForm, SubmitButton } from "./Form";
 import { TextField, SelectField } from "./Fields";
 import { ImageField } from "./ImageField";
 
-type Props = { partenaire?: Partenaire; type?: PartenaireType; blobEnabled: boolean };
+type Props = { partenaire?: Partenaire; type?: PartenaireType; blobEnabled: boolean; autresLogos: string[] };
 
-export function PartenaireForm({ partenaire, type = "partenaire", blobEnabled }: Props) {
+export function PartenaireForm({ partenaire, type = "partenaire", blobEnabled, autresLogos }: Props) {
   return (
     <AdminForm action={savePartenaireAction}>
       {partenaire && <input type="hidden" name="id" value={partenaire.id} />}
@@ -21,7 +21,10 @@ export function PartenaireForm({ partenaire, type = "partenaire", blobEnabled }:
           />
           <TextField name="lien" label="Site web" type="url" defaultValue={partenaire?.lien} placeholder="https://…" />
           <div className="span-2">
-            <ImageField name="logoUrl" label="Logo" defaultValue={partenaire?.logoUrl} blobEnabled={blobEnabled} required hint="Version blanche sur fond transparent (PNG ou SVG), 600 × 300 px." />
+            <ImageField name="logoUrl" label="Logo" defaultValue={partenaire?.logoUrl} blobEnabled={blobEnabled} required
+              logo={{ autres: autresLogos }}
+              hint="PNG ou SVG, de préférence sur fond transparent. Le site le met automatiquement en blanc et à la taille des autres logos."
+            />
           </div>
         </div>
       </div>

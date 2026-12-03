@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/admin/Icon";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
-import { getPartenaireById } from "@/lib/content/repository";
+import { getPartenaireById, getPartenaires } from "@/lib/content/repository";
 import { isBlobConfigured } from "@/lib/storage";
 import { parseId } from "@/lib/admin/parse";
 import { PartenaireForm } from "@/components/admin/PartenaireForm";
@@ -23,7 +23,7 @@ export default async function EditPartenaire({ params }: { params: Promise<{ id:
         <h1>{partenaire.nom}</h1>
         <DeleteButton action={deletePartenaireAction} id={partenaire.id} confirmMessage={`Retirer ${partenaire.nom} des partenaires ?`} />
       </div>
-      <PartenaireForm partenaire={partenaire} blobEnabled={isBlobConfigured()} />
+      <PartenaireForm partenaire={partenaire} blobEnabled={isBlobConfigured()} autresLogos={(await getPartenaires()).filter((p) => p.id !== partenaire.id).map((p) => p.logoUrl)} />
     </>
   );
 }

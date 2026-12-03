@@ -8,6 +8,7 @@ import * as users from "@/lib/auth/users";
 import { isLoginBlocked, recordLoginFailure, clearLoginFailures, LIMITS } from "@/lib/auth/throttle";
 import * as repo from "@/lib/content/repository";
 import { pathsFor, type ContentKind } from "@/lib/revalidate";
+import { preparerLogo } from "@/lib/logo-store";
 import {
   parseActualite,
   parseCategorie,
@@ -236,6 +237,18 @@ export async function savePartenaireAction(_: FormState, fd: FormData): Promise<
   }
   refreshSite("partenaire");
   redirect("/admin/partenaires");
+}
+
+// Appelée juste après l'envoi d'un logo partenaire : renvoie la version blanche, recadrée, à la taille standard.
+export type LogoPrepare = { url: string; mode: "clair" | "sombre"; fondRetire: boolean } | { error: string };
+export async function preparerLogoAction(url: string): Promise<LogoPrepare> {
+  await requireAdmin();
+  try {
+    return await preparerLogo(url);
+  } catch (e) {
+    console.error("Préparation du logo", e);
+    return { error: e instanceof Error && !/sharp|vips/i.test(e.message) ? e.message : "Ce fichier n'a pas pu être traité." };
+  }
 }
 
 export async function deletePartenaireAction(fd: FormData) {
