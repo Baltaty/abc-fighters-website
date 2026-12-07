@@ -14,6 +14,8 @@ const col2Links = [
   { label: "Boutique", href: "https://flexxnow.com/collections/abc-fighters" },
   { label: "Actualités", href: "/actualites" },
   { label: "ABC Cares", href: "/abc-cares" },
+  { label: "ABC Academy", href: "/academy" },
+  { label: "Membership", href: "/membership" },
 ];
 
 const col3Links = [

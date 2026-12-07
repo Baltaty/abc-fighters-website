@@ -9,6 +9,8 @@ const mobileButtons = [
 const mobileMenuItems = [
   { label: "Le Club", href: "/histoire" },
   ...EQUIPES.map((e) => ({ label: e.titre, href: e.path })),
+  { label: "ABC Academy", href: "/academy" },
+  { label: "Membership", href: "/membership" },
   { label: "ABC Cares", href: "/abc-cares" },
   { label: "Partenaires", href: "/partenaires" },
 ];
