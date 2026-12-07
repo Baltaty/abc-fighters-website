@@ -11,6 +11,7 @@ type Match = {
   logoDomicileUrl?: string;
   logoExterieurUrl?: string;
   lienBilletterie?: string;
+  journee?: number | null;
 };
 
 function pad(n: number) {
@@ -18,8 +19,9 @@ function pad(n: number) {
 }
 
 export default function NextGameCounter({ matches, clubLogo }: { matches: Match[]; clubLogo: string }) {
-  // Le compte à rebours ne porte que sur un match dont la date est fixée.
-  const nextMatch = useUpcomingMatches(matches).find((m) => m.date !== null) ?? null;
+  // Le prochain match daté en priorité (avec compte à rebours) ; à défaut, le prochain match dont la date reste à confirmer.
+  const upcoming = useUpcomingMatches(matches);
+  const nextMatch = upcoming.find((m) => m.date !== null) ?? upcoming.find((m) => m.date === null) ?? null;
   const timestamp = nextMatch?.date ? new Date(nextMatch.date).getTime() : null;
 
   const [timeLeft, setTimeLeft] = useState({ j: 0, h: 0, m: 0, s: 0 });
@@ -49,7 +51,9 @@ export default function NextGameCounter({ matches, clubLogo }: { matches: Match[
           <div className="date">
             {nextMatch?.date
               ? new Date(nextMatch.date).toLocaleDateString("fr-FR", { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
-              : "Prochain match"}
+              : nextMatch
+                ? `${nextMatch.journee ? `Journée ${nextMatch.journee} · ` : ""}Date à confirmer`
+                : "Prochain match bientôt annoncé"}
           </div>
         </div>
         <div className="logos">
