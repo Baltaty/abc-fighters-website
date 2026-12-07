@@ -1,0 +1,20 @@
+app/globals.css
+  s_0c70df4768c7de::t_87f0c9388402b3 622
+  s_0c70df4768c7de::t_5383bf00934b0b 621
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "67833ac06c8b0d8c8e580326d41b63d77c79bd54",
+  "prompts": {},
+  "sessions": {
+    "s_0c70df4768c7de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a6ba845-6591-4d3d-b6f4-a03e02dde78e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Baltaty <illchangeafrica@gmail.com>"
+    }
+  }
+}
