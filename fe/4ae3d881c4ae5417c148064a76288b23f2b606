@@ -1,0 +1,35 @@
+components/WavePayment.tsx
+  s_0c70df4768c7de::t_6957354f21dc9d 1-45
+lib/club-contact.ts
+  s_0c70df4768c7de::t_4e84fd74f69171 1-14
+app/(site)/membership/page.tsx
+  s_0c70df4768c7de::t_756fa35f06e368 1-120
+app/(site)/academy/page.tsx
+  s_0c70df4768c7de::t_672864c6d6c0aa 1-169
+app/globals.css
+  s_0c70df4768c7de::t_e6b28cc3363072 601
+  s_0c70df4768c7de::t_b2f364e71aea0f 602-605
+  s_0c70df4768c7de::t_162aa0df078948 553-600
+components/Footer.tsx
+  s_0c70df4768c7de::t_72f97ac91f4c29 17-18
+components/HeaderClient.tsx
+  s_0c70df4768c7de::t_d8582aa1d32920 15,19,35-36
+components/MobileNav.tsx
+  s_0c70df4768c7de::t_160069c7f07438 12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fe4ae3d881c4ae5417c148064a76288b23f2b606",
+  "prompts": {},
+  "sessions": {
+    "s_0c70df4768c7de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a6ba845-6591-4d3d-b6f4-a03e02dde78e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Baltaty <illchangeafrica@gmail.com>"
+    }
+  }
+}
