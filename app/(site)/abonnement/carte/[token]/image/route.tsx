@@ -24,7 +24,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ token: str
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "46px 50px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logo} width={92} height={83} alt="" />
+            <img src={logo} width={64} height={120} alt="" />
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: 26, letterSpacing: 4, opacity: 0.7 }}>ABIDJAN BASKETBALL CLUB</span>
               <span style={{ fontSize: 22, opacity: 0.5 }}>Saison {a.saison}</span>
