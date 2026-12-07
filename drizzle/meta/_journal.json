@@ -29,6 +29,13 @@
       "when": 1796306523408,
       "tag": "0003_actualites_cadrage",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796647611140,
+      "tag": "0004_academy_abonnements",
+      "breakpoints": true
     }
   ]
 }

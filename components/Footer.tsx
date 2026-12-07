@@ -15,7 +15,7 @@ const col2Links = [
   { label: "Actualités", href: "/actualites" },
   { label: "ABC Cares", href: "/abc-cares" },
   { label: "ABC Academy", href: "/academy" },
-  { label: "Membership", href: "/membership" },
+  { label: "Abonnement", href: "/abonnement" },
 ];
 
 const col3Links = [

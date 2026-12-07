@@ -9,6 +9,10 @@ import { isLoginBlocked, recordLoginFailure, clearLoginFailures, LIMITS } from "
 import * as repo from "@/lib/content/repository";
 import { pathsFor, type ContentKind } from "@/lib/revalidate";
 import { preparerLogo } from "@/lib/logo-store";
+import { enregistrerEspeces } from "@/lib/espace/inscriptions";
+import { marquerGoodies } from "@/lib/espace/abonnes";
+import { finaliserPaiement } from "@/lib/espace/finaliser";
+import { DEVISE } from "@/lib/paystack";
 import {
   parseActualite,
   parseCategorie,
@@ -433,4 +437,28 @@ export async function changePasswordAction(_: FormState, fd: FormData): Promise<
     return { errors: { password: (e as Error).message } };
   }
   return { success: "Mot de passe modifié. Vos autres sessions ont été déconnectées." };
+}
+
+// ─── ABC Academy et abonnés ──────────────────────────────────────────────────
+
+export async function especesAction(fd: FormData) {
+  await requireAdmin();
+  const id = idOf(fd);
+  const quoi = String(fd.get("quoi") ?? "");
+  if (!id) redirect("/admin/academy");
+  let erreur = "";
+  try {
+    const p = await enregistrerEspeces(id, quoi);
+    await finaliserPaiement(p.reference, { statut: "reussi", montant: p.montant, devise: DEVISE, canal: "especes", payeLe: new Date(), brut: { saisiDansAdmin: true } });
+  } catch (e) {
+    erreur = e instanceof Error ? e.message : "Enregistrement impossible.";
+  }
+  redirect(`/admin/academy/${id}${erreur ? `?erreur=${encodeURIComponent(erreur)}` : "?ok=1"}`);
+}
+
+export async function goodiesAction(fd: FormData) {
+  await requireAdmin();
+  const id = idOf(fd);
+  if (id) await marquerGoodies(id, fd.get("remis") === "1");
+  revalidatePath("/admin/abonnes");
 }

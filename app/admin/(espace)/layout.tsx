@@ -44,6 +44,11 @@ export default async function EspaceLayout({ children }: { children: React.React
           <NavLink href="/admin/produits" icon="shirt">Boutique</NavLink>
         </div>
         <div className="admin-nav-group">
+          <div className="admin-nav-title">Inscriptions</div>
+          <NavLink href="/admin/academy" icon="child">ABC Academy</NavLink>
+          <NavLink href="/admin/abonnes" icon="ticket">Abonnés</NavLink>
+        </div>
+        <div className="admin-nav-group">
           <div className="admin-nav-title">Site</div>
           <NavLink href="/admin/reglages" icon="settings">Réglages du site</NavLink>
           <NavLink href="/admin/reseaux" icon="instagram">Réseaux sociaux</NavLink>

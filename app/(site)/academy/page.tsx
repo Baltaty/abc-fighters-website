@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import WavePayment from "@/components/WavePayment";
-import { ACADEMY_INSCRIPTION_URL, CLUB_TELEPHONE, CLUB_TELEPHONE_LIEN, whatsappMessage } from "@/lib/club-contact";
+import Link from "next/link";
+import { CLUB_TELEPHONE, CLUB_TELEPHONE_LIEN, whatsappMessage } from "@/lib/club-contact";
 
 export const metadata: Metadata = {
   title: "ABC Academy - Abidjan Basketball Club",
@@ -59,8 +59,8 @@ export default function AcademyPage() {
             compétitions jeunes de la saison 2026-27.
           </p>
           <div className="academy-cta">
-            <a href={ACADEMY_INSCRIPTION_URL} target="_blank" rel="noopener" className="btn white arrow">Remplir la fiche d&apos;inscription</a>
-            <a href="#paiement" className="btn border">Payer l&apos;inscription</a>
+            <Link href="/academy/inscription" className="btn white arrow">Inscrire mon enfant</Link>
+            <Link href="/espace" className="btn border">Mon espace</Link>
           </div>
 
           <div style={{ height: 60 }} aria-hidden="true" />
@@ -134,11 +134,10 @@ export default function AcademyPage() {
           <h2 className="wp-block-heading">Comment s&apos;inscrire</h2>
           <ol className="academy-steps">
             <li>
-              Remplissez la{" "}
-              <a href={ACADEMY_INSCRIPTION_URL} target="_blank" rel="noopener">fiche d&apos;inscription en ligne</a>.
+              Remplissez la <Link href="/academy/inscription">fiche d&apos;inscription en ligne</Link> et créez votre espace.
             </li>
-            <li>Téléchargez une copie de la pièce d&apos;identité, de la carte scolaire ou de l&apos;extrait de naissance.</li>
-            <li>Réglez les frais d&apos;inscription et la première mensualité.</li>
+            <li>Ajoutez une copie de la pièce d&apos;identité, de la carte scolaire ou de l&apos;extrait de naissance.</li>
+            <li>Réglez en ligne les frais d&apos;inscription et la première mensualité.</li>
             <li>Fournissez une photo d&apos;identité physique lors du premier entraînement.</li>
           </ol>
           <p className="academy-note">
@@ -148,7 +147,16 @@ export default function AcademyPage() {
 
           <div style={{ height: 60 }} aria-hidden="true" id="paiement" />
           <h2 className="wp-block-heading">Paiement</h2>
-          <WavePayment objet="inscription ABC Academy" montants="Frais d'inscription + première mensualité, selon la catégorie (voir les tarifs)." />
+          <div className="academy-grid academy-grid--2">
+            <div className="academy-card">
+              <p className="academy-card__title">À l&apos;inscription</p>
+              <p>Les frais d&apos;inscription et la première mensualité se règlent en ligne à la fin du formulaire : Wave, Orange Money, carte bancaire…</p>
+            </div>
+            <div className="academy-card">
+              <p className="academy-card__title">Chaque mois</p>
+              <p>Les mensualités se règlent depuis <Link href="/espace">votre espace</Link>, où vous suivez aussi les mois déjà payés. Le paiement en espèces reste possible sur place.</p>
+            </div>
+          </div>
 
           <div style={{ height: 60 }} aria-hidden="true" />
           <h2 className="wp-block-heading">Contact</h2>
@@ -159,7 +167,7 @@ export default function AcademyPage() {
           </p>
           <p className="academy-final">Places limitées. Inscrivez votre enfant dès maintenant !</p>
           <div className="academy-cta">
-            <a href={ACADEMY_INSCRIPTION_URL} target="_blank" rel="noopener" className="btn white arrow">Inscrire mon enfant</a>
+            <Link href="/academy/inscription" className="btn white arrow">Inscrire mon enfant</Link>
           </div>
         </div>
       </main>

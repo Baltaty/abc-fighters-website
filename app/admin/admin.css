@@ -274,3 +274,12 @@ table.data .actions > * { display: inline-flex; vertical-align: middle; margin-l
 .logo-preview-tiles > div { width: 130px; height: 130px; background: #181818; border-radius: 14px; padding: 7px; display: grid; place-items: center; opacity: .55; }
 .logo-preview-tiles > div.is-current { opacity: 1; outline: 2px solid #d90502; }
 .logo-preview-tiles img { width: 100%; height: auto; }
+
+/* Fiche d'inscription Academy */
+.fiche { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 32px; margin: 0; }
+.fiche > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.fiche dt { color: var(--muted); }
+.fiche dd { margin: 0; text-align: right; }
+.inline-form { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.inline-form p { margin: 0; }
+@media (max-width: 800px) { .fiche { grid-template-columns: 1fr; } }

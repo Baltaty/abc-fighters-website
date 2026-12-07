@@ -12,11 +12,11 @@ const leftMenuItems: { label: string; href: string; sub?: { label: string; href:
     sub: EQUIPES.map((e) => ({ label: e.titre, href: e.path })),
   },
   { label: "Actualités", href: "/actualites" },
-  { label: "Academy", href: "/academy" },
+  { label: "ABC Academy", href: "/academy" },
 ];
 
 const rightMenuItems = [
-  { label: "Membership", href: "/membership" },
+  { label: "Abonnement", href: "/abonnement" },
   { label: "ABC Cares", href: "/abc-cares" },
   { label: "Nos partenaires", href: "/partenaires" },
   { label: "Boutique", href: "https://flexxnow.com/collections/abc-fighters" },
@@ -33,7 +33,7 @@ const megaMenuItems = [
       { label: "Histoire", href: "/histoire" },
       { label: "Actualités", href: "/actualites" },
       { label: "ABC Academy", href: "/academy" },
-      { label: "Membership", href: "/membership" },
+      { label: "Abonnement", href: "/abonnement" },
       { label: "ABC Cares", href: "/abc-cares" },
       { label: "Contact", href: "/contact" },
     ],

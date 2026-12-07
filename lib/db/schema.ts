@@ -1,4 +1,5 @@
-import { pgTable, serial, text, timestamp, integer, boolean, pgEnum, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, integer, boolean, pgEnum, index, uniqueIndex, date, jsonb, customType } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const equipeEnum = pgEnum("equipe", ["masculine", "feminine", "espoir"]);
 export const partenaireTypeEnum = pgEnum("partenaire_type", ["partenaire", "equipementier"]);
@@ -166,6 +167,110 @@ export const reglages = pgTable("reglages", {
   ...timestamps,
 });
 
+// ——— ABC Academy, abonnements et paiements ———
+
+export const inscriptionStatutEnum = pgEnum("inscription_statut", ["en_attente_paiement", "inscrit", "annule"]);
+export const abonneStatutEnum = pgEnum("abonne_statut", ["en_attente_paiement", "actif", "annule"]);
+export const paiementObjetEnum = pgEnum("paiement_objet", ["academy_inscription", "academy_mensualite", "abonnement"]);
+export const paiementStatutEnum = pgEnum("paiement_statut", ["en_attente", "reussi", "echoue"]);
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+// Compte d'un parent (ou d'un joueur majeur) : suit les inscriptions et paie les mensualités.
+export const comptes = pgTable("comptes", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  nom: text("nom").notNull(),
+  telephone: text("telephone").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  sessionVersion: integer("session_version").notNull().default(0),
+  ...timestamps,
+});
+
+export const academyInscriptions = pgTable(
+  "academy_inscriptions",
+  {
+    id: serial("id").primaryKey(),
+    compteId: integer("compte_id").notNull().references(() => comptes.id, { onDelete: "cascade" }),
+    saison: text("saison").notNull(),
+    statut: inscriptionStatutEnum("statut").notNull().default("en_attente_paiement"),
+    nomJoueur: text("nom_joueur").notNull(),
+    dateNaissance: date("date_naissance").notNull(),
+    nationalite: text("nationalite").notNull(),
+    sexe: text("sexe").notNull(),
+    commune: text("commune").notNull(),
+    etablissement: text("etablissement").notNull(),
+    ancienClub: text("ancien_club"),
+    niveau: text("niveau").notNull(),
+    tailleMaillot: text("taille_maillot").notNull(),
+    contact: text("contact").notNull(),
+    email: text("email").notNull(),
+    responsableNom: text("responsable_nom"),
+    responsableLien: text("responsable_lien"),
+    responsableTelephone: text("responsable_telephone"),
+    autorisationCompetition: boolean("autorisation_competition").notNull().default(false),
+    autorisationMedicale: boolean("autorisation_medicale").notNull().default(false),
+    droitImage: boolean("droit_image").notNull().default(false),
+    categorie: text("categorie").notNull(),
+    seances: integer("seances").notNull().default(1),
+    ...timestamps,
+  },
+  (t) => [index("academy_inscriptions_compte_idx").on(t.compteId)],
+);
+
+// Pièces jointes des inscriptions (identité, lettre de libération) : gardées en base, jamais publiques.
+export const academyDocuments = pgTable("academy_documents", {
+  id: serial("id").primaryKey(),
+  inscriptionId: integer("inscription_id").notNull().references(() => academyInscriptions.id, { onDelete: "cascade" }),
+  type: text("type").notNull(),
+  nomFichier: text("nom_fichier").notNull(),
+  contentType: text("content_type").notNull(),
+  contenu: bytea("contenu").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const abonnes = pgTable("abonnes", {
+  id: serial("id").primaryKey(),
+  saison: text("saison").notNull(),
+  pass: text("pass").notNull(),
+  statut: abonneStatutEnum("statut").notNull().default("en_attente_paiement"),
+  prenom: text("prenom").notNull(),
+  nom: text("nom").notNull(),
+  email: text("email").notNull(),
+  telephone: text("telephone").notNull(),
+  tailleTshirt: text("taille_tshirt"),
+  numero: text("numero").unique(),
+  // Identifiant secret de la carte virtuelle (lien et QR code).
+  carteToken: text("carte_token").notNull().unique(),
+  goodiesRemis: boolean("goodies_remis").notNull().default(false),
+  payeLe: timestamp("paye_le", { withTimezone: true }),
+  ...timestamps,
+});
+
+export const paiements = pgTable(
+  "paiements",
+  {
+    id: serial("id").primaryKey(),
+    reference: text("reference").notNull().unique(),
+    objet: paiementObjetEnum("objet").notNull(),
+    statut: paiementStatutEnum("statut").notNull().default("en_attente"),
+    montant: integer("montant").notNull(),
+    email: text("email").notNull(),
+    inscriptionId: integer("inscription_id").references(() => academyInscriptions.id, { onDelete: "set null" }),
+    mois: text("mois"),
+    abonneId: integer("abonne_id").references(() => abonnes.id, { onDelete: "set null" }),
+    canal: text("canal"),
+    details: jsonb("details"),
+    payeLe: timestamp("paye_le", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    index("paiements_inscription_idx").on(t.inscriptionId),
+    // Un mois ne peut être payé qu'une fois.
+    uniqueIndex("paiements_mois_unique").on(t.inscriptionId, t.mois).where(sql`${t.statut} = 'reussi' and ${t.mois} is not null`),
+  ],
+);
+
 export type Actualite = typeof actualites.$inferSelect;
 export type Categorie = typeof categories.$inferSelect;
 export type Match = typeof matchs.$inferSelect;
@@ -182,3 +287,8 @@ export type HeroMediaType = (typeof heroMediaTypeEnum.enumValues)[number];
 export type AdminUser = typeof adminUsers.$inferSelect;
 export type Equipe = (typeof equipeEnum.enumValues)[number];
 export type PageLegaleType = (typeof pageLegaleTypeEnum.enumValues)[number];
+export type Compte = typeof comptes.$inferSelect;
+export type AcademyInscription = typeof academyInscriptions.$inferSelect;
+export type Abonne = typeof abonnes.$inferSelect;
+export type Paiement = typeof paiements.$inferSelect;
+export type PaiementObjet = (typeof paiementObjetEnum.enumValues)[number];
