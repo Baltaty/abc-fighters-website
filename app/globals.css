@@ -618,6 +618,8 @@ main h2:not(.name),
 .site-form__ouinon label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .site-form__ouinon.has-error { border-color: #d90502; }
 .site-form__ouinon input[type=radio] { width: auto; accent-color: #d90502; }
+/* Le thème (Materialize) masque les boutons radio et cases à cocher natifs : on les réaffiche dans nos formulaires. */
+.site-form input[type=radio], .site-form input[type=checkbox] { position: static; opacity: 1; pointer-events: auto; width: 18px; height: 18px; margin: 0; flex: none; appearance: auto; -webkit-appearance: auto; accent-color: #d90502; cursor: pointer; }
 .site-form__texte p { margin: 0; font-size: 14px; opacity: .8; }
 .site-form__total { background: #181818; border-top: 4px solid #d90502; padding: 24px; display: grid; gap: 10px; justify-items: start; margin-top: 10px; }
 .site-form__total p { margin: 0; }
