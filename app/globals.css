@@ -539,3 +539,9 @@ footer.page-footer .social-menu {
 .player-card .data {
   z-index: 2;
 }
+
+/* Menus en capitales (demande du club). */
+.site-header .top-menu a,
+.site-header .megamenu a,
+#mobile-nav .mobile-menu a,
+#mobile-nav .mobile-buttons a { text-transform: uppercase; }
