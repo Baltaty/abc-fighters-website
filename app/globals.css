@@ -545,3 +545,8 @@ footer.page-footer .social-menu {
 .site-header .megamenu a,
 #mobile-nav .mobile-menu a,
 #mobile-nav .mobile-buttons a { text-transform: uppercase; }
+
+/* Gros titres en capitales (titres de page et de section). Les noms des joueurs gardent leur casse. */
+main h1,
+main h2:not(.name),
+.title-cta .title { text-transform: uppercase; }
