@@ -1,0 +1,19 @@
+app/(site)/abonnement/carte/[token]/image/route.tsx
+  s_0c70df4768c7de::t_01187b7c3ba1c6 27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bfa7a86ca95fd2369904cf513dad0787c3d3d694",
+  "prompts": {},
+  "sessions": {
+    "s_0c70df4768c7de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a6ba845-6591-4d3d-b6f4-a03e02dde78e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Baltaty <illchangeafrica@gmail.com>"
+    }
+  }
+}
